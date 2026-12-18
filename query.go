@@ -156,6 +156,19 @@ func (t *Tree[T]) Backward() iter.Seq[T] {
 
 // ---- treap queries ----
 //
+// The queries walk the treap in sort order, or in reverse, and skip the
+// subtrees that can't hold a result. Two facts make the skipping possible:
+//
+//   - the search tree order: the left subtree of a node sorts before it,
+//     the right subtree after it; so a whole side can be excluded by the
+//     lo of a single node;
+//   - the augmentation maxHi, the largest hi in a subtree: if it is below
+//     a bound of the query, no interval of the subtree reaches that far.
+//
+// The loops descend to the right (or left) child by iteration instead of
+// recursion: the recursion is only needed for the side that must be
+// visited first, the other side is the tail of the walk.
+//
 // The pruning rules, for a query [lo, hi]:
 //
 //   - maxHi < hi: no interval in the subtree reaches hi, none covers q.
@@ -174,6 +187,8 @@ func lookup[T any](n *node[T], lo, hi Uint128) *node[T] {
 
 		c := cmpKey(n.lo, n.hi, lo, hi)
 		if c > 0 {
+			// n sorts after q: neither n nor its right subtree can cover
+			// q, only the left subtree remains
 			n = n.left
 			continue
 		}
@@ -182,7 +197,9 @@ func lookup[T any](n *node[T], lo, hi Uint128) *node[T] {
 			return n
 		}
 
-		// later covering intervals first
+		// n sorts before q. The wanted interval is the last covering one
+		// in sort order, so search the right subtree first, it sorts after
+		// n; then n itself; then the left subtree, it sorts before n.
 		if r := lookup(n.right, lo, hi); r != nil {
 			return r
 		}
@@ -203,11 +220,13 @@ func lookupOuter[T any](n *node[T], lo, hi Uint128) *node[T] {
 		}
 
 		if cmpKey(n.lo, n.hi, lo, hi) > 0 {
+			// n sorts after q: neither n nor its right subtree can cover q
 			n = n.left
 			continue
 		}
 
-		// earlier covering intervals first
+		// the mirror image of lookup: the first covering interval in sort
+		// order is wanted, so the left subtree first, then n, then right
 		if l := lookupOuter(n.left, lo, hi); l != nil {
 			return l
 		}
@@ -223,11 +242,15 @@ func lookupOuter[T any](n *node[T], lo, hi Uint128) *node[T] {
 func overlaps[T any](n *node[T], lo, hi Uint128) bool {
 	for n != nil {
 		if less(n.maxHi, lo) {
+			// no interval in this subtree reaches lo
 			return false
 		}
 		if !less(hi, n.lo) && !less(n.hi, lo) {
+			// n.lo <= hi and n.hi >= lo: n overlaps q
 			return true
 		}
+		// the left subtree starts at or before n.lo; whether one of its
+		// intervals reaches lo, only its maxHi can tell
 		if overlaps(n.left, lo, hi) {
 			return true
 		}
@@ -240,7 +263,12 @@ func overlaps[T any](n *node[T], lo, hi Uint128) bool {
 	return false
 }
 
-// ---- iterators, they return false if yield stopped the iteration ----
+// ---- iterators ----
+//
+// The iterators walk the treap in order: left subtree, node, right
+// subtree; Backward the other way round. They return false as soon as
+// yield returns false, i.e. the caller broke out of its range loop; every
+// level then returns at once, the walk stops.
 
 func (n *node[T]) all(yield func(T) bool) bool {
 	return n == nil || (n.left.all(yield) && yield(n.item) && n.right.all(yield))
@@ -250,12 +278,15 @@ func (n *node[T]) backward(yield func(T) bool) bool {
 	return n == nil || (n.right.backward(yield) && yield(n.item) && n.left.backward(yield))
 }
 
+// supersets yields the nodes that cover [lo, hi]: n.lo <= lo, n.hi >= hi.
 func (n *node[T]) supersets(lo, hi Uint128, yield func(T) bool) bool {
 	for n != nil {
 		if less(n.maxHi, hi) {
+			// no interval in this subtree reaches hi
 			return true
 		}
 		if cmpKey(n.lo, n.hi, lo, hi) > 0 {
+			// n sorts after q: neither n nor its right subtree covers q
 			n = n.left
 			continue
 		}
@@ -270,16 +301,23 @@ func (n *node[T]) supersets(lo, hi Uint128, yield func(T) bool) bool {
 	return true
 }
 
+// subsets yields the nodes covered by [lo, hi]: lo <= n.lo, n.hi <= hi.
+// There is no augmentation to skip subtrees by hi, see the complexity in
+// the documentation of Tree.
 func (n *node[T]) subsets(lo, hi Uint128, yield func(T) bool) bool {
 	for n != nil {
 		if cmpKey(n.lo, n.hi, lo, hi) < 0 {
+			// n sorts before q: n starts before lo, or at lo but ends
+			// after hi; the same holds for its left subtree
 			n = n.right
 			continue
 		}
 		if less(hi, n.lo) {
+			// n and its right subtree start after hi
 			n = n.left
 			continue
 		}
+		// n starts inside q; it is a subset if it also ends inside
 		if !n.left.subsets(lo, hi, yield) {
 			return false
 		}
@@ -291,15 +329,20 @@ func (n *node[T]) subsets(lo, hi Uint128, yield func(T) bool) bool {
 	return true
 }
 
+// overlapping yields the nodes that overlap [lo, hi]: n.lo <= hi and
+// n.hi >= lo.
 func (n *node[T]) overlapping(lo, hi Uint128, yield func(T) bool) bool {
 	for n != nil {
 		if less(n.maxHi, lo) {
+			// no interval in this subtree reaches lo
 			return true
 		}
 		if less(hi, n.lo) {
+			// n and its right subtree start after hi
 			n = n.left
 			continue
 		}
+		// n starts at or before hi; it overlaps if it reaches lo
 		if !n.left.overlapping(lo, hi, yield) {
 			return false
 		}
@@ -311,7 +354,9 @@ func (n *node[T]) overlapping(lo, hi Uint128, yield func(T) bool) bool {
 	return true
 }
 
-// before yields the nodes with hi < lo.
+// before yields the nodes with n.hi < lo, those that end before q starts.
+// Only lo of the nodes can prune, there is no augmentation for a smallest
+// hi, see the complexity in the documentation of Tree.
 func (n *node[T]) before(lo Uint128, yield func(T) bool) bool {
 	for n != nil {
 		if !less(n.lo, lo) {
@@ -330,7 +375,7 @@ func (n *node[T]) before(lo Uint128, yield func(T) bool) bool {
 	return true
 }
 
-// after yields the nodes with lo > hi.
+// after yields the nodes with n.lo > hi, those that start after q ends.
 func (n *node[T]) after(hi Uint128, yield func(T) bool) bool {
 	for n != nil {
 		if !less(hi, n.lo) {
