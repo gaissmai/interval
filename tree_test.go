@@ -324,9 +324,9 @@ func reflectCopy[S any](src *S) *S {
 	return dst
 }
 
-// Item is an interface item type with Clone and Equal methods. As in
-// bart, the methods are detected on the type T, not on the dynamic type of
-// an item: for an interface type T they are not used.
+// Item is an interface item type with Clone and Equal methods. The
+// methods are detected on the type T, not on the dynamic type of an item:
+// for an interface type T they are not used.
 type Item interface {
 	Interval
 	Clone() Item

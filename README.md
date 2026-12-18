@@ -16,7 +16,7 @@ overlaps, and more.
 It is designed for IP ranges, e.g. in access control lists or IP address
 management, where arbitrary ranges like `10.0.0.3-10.0.0.17` occur and a
 prefix table doesn't fit. For IP prefixes alone, use
-[bart](https://github.com/gaissmai/bart). The package works for any interval
+[github.com/gaissmai/bart](https://github.com/gaissmai/bart). The package works for any interval
 type whose bounds map monotonically to unsigned 128-bit integers: time spans,
 port ranges, version ranges.
 
@@ -25,7 +25,7 @@ port ranges, version ranges.
 - generic query methods, allocation free
 - iterators for all set queries
 - the zero value is ready to use
-- the API follows [bart](https://github.com/gaissmai/bart)
+- the API follows [github.com/gaissmai/bart](https://github.com/gaissmai/bart)
 
 Requires Go 1.27 (generic methods).
 

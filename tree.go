@@ -456,7 +456,7 @@ func (t *Tree[T]) Size() int {
 // point to. If Clone has a pointer receiver, it should handle nil
 // receivers.
 //
-// The decision is made on the type T, as in bart, not on the dynamic type
+// The decision is made on the type T, not on the dynamic type
 // of an item: for an interface type T, e.g. any, items are always copied
 // by assignment.
 func (t *Tree[T]) Clone() *Tree[T] {
@@ -479,7 +479,7 @@ func (t *Tree[T]) Clone() *Tree[T] {
 // with ==. Equal panics if T is neither comparable nor has an Equal
 // method, as soon as two items are compared.
 //
-// The decision is made on the type T, as in bart, not on the dynamic type
+// The decision is made on the type T, not on the dynamic type
 // of an item: for an interface type T, e.g. any, it is always ==.
 func (t *Tree[T]) Equal(o *Tree[T]) bool {
 	if t == o {
@@ -571,7 +571,7 @@ func mustHaveBounds[T Interval](item T, dom uint8, lo, hi Uint128) {
 
 // cloneFnFor returns the Clone method of T as a function, or nil.
 //
-// The decision is made on the type T, as in bart, not on the dynamic type
+// The decision is made on the type T, not on the dynamic type
 // of an item: for an interface type T the zero value is nil, so items are
 // always copied by assignment.
 func cloneFnFor[T any]() func(T) T {
