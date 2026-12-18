@@ -185,8 +185,8 @@ func checkQueries(tb testing.TB, t *Tree[ival], m model, q ival) {
 	if ok != (len(sup) > 0) || (ok && got != sup[0]) {
 		tb.Fatalf("LookupOuter(%v): got %v %v, want %v", q, got, ok, sup)
 	}
-	if t.Overlaps(q) != (len(ovl) > 0) {
-		tb.Fatalf("Overlaps(%v): got %v", q, !(len(ovl) > 0))
+	if got, want := t.Overlaps(q), len(ovl) > 0; got != want {
+		tb.Fatalf("Overlaps(%v): got %v, want %v", q, got, want)
 	}
 
 	i, found := m.find(q)
