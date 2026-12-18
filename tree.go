@@ -256,9 +256,15 @@ func (t *Tree[T]) Delete[Q Interval](q Q) {
 //
 // cb must not update the tree: Insert, Delete, Modify or Union on t in cb
 // panics, reads are allowed. Any other Op than the three above panics.
+//
+// If the bounds of q are invalid, lo > hi, Modify doesn't call cb and
+// returns the zero value and false.
 func (t *Tree[T]) Modify[Q Interval](q Q, cb func(old T, found bool) (T, Op)) (item T, exists bool) {
 	t.copyCheck()
 	dom, lo, hi := q.Bounds()
+	if less(hi, lo) {
+		return item, false
+	}
 
 	n := find(t.root(dom), lo, hi)
 	var old T
@@ -361,7 +367,8 @@ func (t *Tree[T]) DeletePersist[Q Interval](q Q) *Tree[T] {
 // and whether the interval exists then.
 //
 // If the callback returns OpKeep, or OpDelete for a missing interval, t
-// itself is returned and no nodes are copied.
+// itself is returned and no nodes are copied. If the bounds of q are
+// invalid, lo > hi, ModifyPersist doesn't call cb and returns t itself.
 //
 // The callback gets the stored item itself, not a copy: t still holds it.
 // If T is or contains a pointer, slice or map, the callback must not change
@@ -371,6 +378,9 @@ func (t *Tree[T]) DeletePersist[Q Interval](q Q) *Tree[T] {
 // time. Reads of t and persistent updates of t are fine.
 func (t *Tree[T]) ModifyPersist[Q Interval](q Q, cb func(old T, found bool) (T, Op)) (pt *Tree[T], item T, exists bool) {
 	dom, lo, hi := q.Bounds()
+	if less(hi, lo) {
+		return t, item, false
+	}
 	root := t.root(dom)
 
 	n := find(root, lo, hi)
