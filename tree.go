@@ -82,11 +82,17 @@ type Interval interface {
 //
 // # Complexity
 //
-// Updates and Get take O(log n) expected time, the treap is balanced by
-// its random priorities. The queries for a single interval and the
-// iterators prune the subtrees that can't contribute; their cost depends
-// on the data, for nested intervals like IP prefixes it is O(log n) plus
-// the number of results.
+// Updates, Get, Lookup, LookupOuter and Overlaps take O(log n) expected
+// time, the treap is balanced by its random priorities. Supersets and
+// Overlapping take O((k+1) log n) for k results: every subtree they enter
+// holds a result. All and Backward take O(n).
+//
+// Subsets, Before and After prune by lo only. Subsets also visits the
+// intervals that start inside q but end after it, Before those that start
+// before q and reach into it. For IP prefixes, whose nesting depth is
+// bounded by the address length, these are few. Deeply nested intervals
+// are the worst case: for [i, 3n-i], 1 <= i <= n, Before([n+1, n+1]) and
+// Subsets([0, n]) visit all n intervals and return none.
 //
 // A domain holds at most 2^32-1 intervals.
 type Tree[T Interval] struct {
@@ -139,8 +145,9 @@ func (op Op) String() string {
 // New returns a tree with the items. For items with equal bounds the last
 // one wins, as with repeated inserts.
 //
-// New sorts the items and builds the treaps in linear time, which is much
-// faster than inserting the items one by one.
+// New sorts the items, O(n log n), and builds the treaps from the sorted
+// items in linear time, which is much faster than inserting the items one
+// by one.
 func New[T Interval](items ...T) *Tree[T] {
 	t := new(Tree[T])
 	if len(items) == 0 {
@@ -231,7 +238,9 @@ func (t *Tree[T]) Delete[Q Interval](q Q) {
 //	OpDelete  delete the interval if it exists, the returned item is ignored
 //
 // Modify returns the item after the operation and whether the interval
-// exists then. It needs only one search for the lookup and the update.
+// exists then. Replacing an existing item reuses the node found by the
+// lookup; inserting a missing item or deleting an existing one searches
+// again from the root.
 //
 // The item returned with OpStore must have the domain and bounds of q,
 // Modify panics otherwise: its position in the tree is that of q.
@@ -255,7 +264,9 @@ func (t *Tree[T]) Delete[Q Interval](q Q) {
 //	})
 //
 // cb must not update the tree: Insert, Delete, Modify or Union on t in cb
-// panics, reads are allowed. Any other Op than the three above panics.
+// panics, reads are allowed. The same holds for the Bounds method of the
+// returned item, Modify calls it to check the bounds. Any other Op than
+// the three above panics.
 //
 // If the bounds of q are invalid, lo > hi, Modify doesn't call cb and
 // returns the zero value and false.
@@ -272,14 +283,13 @@ func (t *Tree[T]) Modify[Q Interval](q Q, cb func(old T, found bool) (T, Op)) (i
 		old = n.item
 	}
 
-	newItem, op := t.callModify(cb, old, n != nil)
+	newItem, op := t.callModify(cb, old, n != nil, dom, lo, hi)
 
 	switch op {
 	case OpKeep:
 		return old, n != nil
 
 	case OpStore:
-		mustHaveBounds(newItem, dom, lo, hi)
 		if n != nil {
 			// same bounds, the position and the augmentation stay
 			n.item = newItem
@@ -300,12 +310,19 @@ func (t *Tree[T]) Modify[Q Interval](q Q, cb func(old T, found bool) (T, Op)) (i
 	}
 }
 
-// callModify calls the callback cb of Modify, an in place update of t in cb
-// panics, see copyCheck. The flag is reset also if cb panics.
-func (t *Tree[T]) callModify(cb func(old T, found bool) (T, Op), old T, found bool) (T, Op) {
+// callModify calls the callback cb of Modify and, for OpStore, checks the
+// bounds of the returned item. An in place update of t in cb or in the
+// Bounds method of the item panics, see copyCheck. The flag is reset on
+// every exit, also on a panic.
+func (t *Tree[T]) callModify(cb func(old T, found bool) (T, Op), old T, found bool, dom uint8, lo, hi Uint128) (T, Op) {
 	t.inModify = true
 	defer func() { t.inModify = false }()
-	return cb(old, found)
+
+	newItem, op := cb(old, found)
+	if op == OpStore {
+		mustHaveBounds(newItem, dom, lo, hi)
+	}
+	return newItem, op
 }
 
 // Union inserts all items of o into t. For intervals in both trees the
@@ -374,8 +391,10 @@ func (t *Tree[T]) DeletePersist[Q Interval](q Q) *Tree[T] {
 // If T is or contains a pointer, slice or map, the callback must not change
 // the data behind it; it returns a new item instead.
 //
-// cb must not update t in place. Unlike Modify, this isn't checked at run
-// time. Reads of t and persistent updates of t are fine.
+// cb must not update t in place, nor must the Bounds method of the
+// returned item, which ModifyPersist calls to check the bounds. Unlike
+// Modify, this isn't checked at run time. Reads of t and persistent
+// updates of t are fine.
 func (t *Tree[T]) ModifyPersist[Q Interval](q Q, cb func(old T, found bool) (T, Op)) (pt *Tree[T], item T, exists bool) {
 	dom, lo, hi := q.Bounds()
 	if less(hi, lo) {

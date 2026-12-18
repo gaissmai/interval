@@ -44,8 +44,8 @@
 // [Tree.Overlaps].
 //
 // Iterators, in sort order: [Tree.Supersets], [Tree.Subsets],
-// [Tree.Overlapping], [Tree.Before], [Tree.After], [Tree.All] and
-// [Tree.Backward].
+// [Tree.Overlapping], [Tree.Before], [Tree.After] and [Tree.All].
+// [Tree.Backward] iterates in reverse sort order.
 //
 // # Updates
 //
