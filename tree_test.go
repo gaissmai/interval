@@ -409,3 +409,29 @@ func TestModifyGuardCoversBounds(t *testing.T) {
 		t.Fatalf("Size %d, want 2", tree.Size())
 	}
 }
+
+// slotItem replaces another slot of the input slice in Bounds.
+type slotItem struct {
+	ival
+	slots []slotItem
+}
+
+func (s slotItem) Bounds() (uint8, Uint128, Uint128) {
+	if len(s.slots) > 1 {
+		s.slots[1] = slotItem{ival: mk(0, 7, 9)}
+	}
+	return s.ival.Bounds()
+}
+
+func TestNewBoundsSideEffect(t *testing.T) {
+	t.Parallel()
+	items := make([]slotItem, 2)
+	items[0] = slotItem{ival: mk(0, 1, 2), slots: items}
+	items[1] = slotItem{ival: mk(0, 3, 4)}
+
+	tree := New(items...)
+	checkInvariants(t, tree)
+	if _, ok := tree.Get(mk(0, 3, 4)); !ok || tree.Size() != 2 {
+		t.Fatalf("New used an item replaced by Bounds: %v", tree)
+	}
+}
