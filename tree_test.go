@@ -377,3 +377,35 @@ func TestInterfaceItemMethods(t *testing.T) {
 		t.Fatal("Equal of an interface item type must compare with ==")
 	}
 }
+
+// hookItem calls hook in Bounds, to update the tree from there.
+type hookItem struct {
+	ival
+	hook func()
+}
+
+func (h hookItem) Bounds() (uint8, Uint128, Uint128) {
+	if h.hook != nil {
+		h.hook()
+	}
+	return h.ival.Bounds()
+}
+
+func TestModifyGuardCoversBounds(t *testing.T) {
+	t.Parallel()
+	q := hookItem{ival: mk(0, 1, 2)}
+	tree := New(q)
+
+	// Modify calls Bounds of the returned item to check it, within the guard
+	mustPanic(t, "update in Bounds", "in a Modify callback", func() {
+		tree.Modify(q, func(hookItem, bool) (hookItem, Op) {
+			return hookItem{q.ival, func() { tree.Insert(hookItem{ival: mk(0, 5, 6)}) }}, OpStore
+		})
+	})
+
+	// the guard is reset after the panic
+	tree.Insert(hookItem{ival: mk(0, 5, 6)})
+	if tree.Size() != 2 {
+		t.Fatalf("Size %d, want 2", tree.Size())
+	}
+}

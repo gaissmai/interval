@@ -135,7 +135,7 @@ v0.11 is a redesign, the API is not compatible.
 | v0.10 | v0.11 |
 |---|---|
 | `NewTree(cmp, items...)` with a four-value `cmp` | `New(items...)`, items implement `Interval` |
-| `NewTreeConcurrent(jobs, cmp, items...)` | `New(items...)`, sorts and builds in O(n) |
+| `NewTreeConcurrent(jobs, cmp, items...)` | `New(items...)`, sorts in O(n log n), then builds the treap in O(n) |
 | `InsertImmutable`, `DeleteImmutable`, `UnionImmutable` | `InsertPersist`, `DeletePersist`, `UnionPersist` |
 | `Delete(item) bool` | `Delete(q)`, or `Modify` to get the old item |
 | `Find` | `Get` |
