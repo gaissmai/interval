@@ -25,7 +25,8 @@ port ranges, version ranges.
 - in place and persistent (immutable) updates, lock-free readers with a
   single writer
 - transactions: many updates at once, each node copied only once
-- generic query methods, allocation free
+- generic query methods; the lookups allocate nothing, the iterators a
+  few small objects per call
 - iterators for all set queries
 - the zero value is ready to use
 - the API follows [github.com/gaissmai/bart](https://github.com/gaissmai/bart)
@@ -172,9 +173,10 @@ v0.11 is a redesign, the API is not compatible.
 
 Behavior changes:
 
-- `Union` no longer changes its argument.
+- `Union` no longer changes its argument, as long as the argument shares
+  no nodes with the receiver.
 - For equal intervals the last item wins everywhere, also in `New`.
-- `Insert` panics on invalid bounds, lo > hi.
+- `Insert` and `New` panic on invalid bounds, lo > hi.
 - The shape of a tree depends only on its content, not on the order of the
   updates.
 
