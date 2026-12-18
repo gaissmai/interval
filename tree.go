@@ -154,6 +154,10 @@ func New[T Interval](items ...T) *Tree[T] {
 		return t
 	}
 
+	// a private copy: Bounds can't replace an item behind our back, the
+	// nodes get exactly the items whose bounds were read
+	items = slices.Clone(items)
+
 	// sort compact entries with the bounds inline, the index breaks ties:
 	// the last of equal items is the last in its run
 	type entry struct {
