@@ -88,11 +88,13 @@ func Example() {
 	}
 
 	// Output:
-	// ▼
-	// ├─ 0.0.0.0/0 deny
-	// │  └─ 10.0.0.0/8 allow
-	// │     ├─ 10.0.0.3-10.0.0.17 deny
-	// │     └─ 10.0.1.0/24 log
+	// domain 0 (4 intervals)
+	// └─ 0.0.0.0/0 deny
+	//    └─ 10.0.0.0/8 allow
+	//       ├─ 10.0.0.3-10.0.0.17 deny
+	//       └─ 10.0.1.0/24 log
+	//
+	// domain 1 (2 intervals)
 	// └─ ::/0 deny
 	//    └─ 2001:db8::/32 allow
 	// 10.0.0.5     -> deny
