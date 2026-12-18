@@ -494,3 +494,77 @@ func TestNewBoundsSideEffect(t *testing.T) {
 		t.Fatalf("New used an item replaced by Bounds: %v", tree)
 	}
 }
+
+func TestTxnRules(t *testing.T) {
+	t.Parallel()
+	q := mk(0, 1, 2)
+	tree := New(q, mk(1, 1, 2))
+	tx := tree.Txn()
+
+	// copies and the zero value are blocked, the original stays usable
+	cp := reflectCopy(tx)
+	mustPanic(t, "Insert on copy", "copied by value", func() { cp.Insert(mk(0, 3, 4)) })
+	mustPanic(t, "Get on copy", "copied by value", func() { cp.Get(q) })
+	mustPanic(t, "zero Txn", "not created by Tree.Txn", func() { new(Txn[ival]).Insert(q) })
+	tx.Insert(mk(0, 3, 4))
+
+	// updates in a Modify callback panic, reads are fine
+	mustPanic(t, "update in callback", "in a Modify callback", func() {
+		tx.Modify(q, func(old ival, _ bool) (ival, Op) {
+			_, _ = tx.Get(q)
+			tx.Delete(q)
+			return old, OpKeep
+		})
+	})
+	mustPanic(t, "invalid Op", "invalid Op(7)", func() {
+		tx.Modify(q, func(old ival, _ bool) (ival, Op) { return old, Op(7) })
+	})
+
+	// invalid bounds: callback not called
+	if _, ok := tx.Modify(mk(0, 5, 1), func(ival, bool) (ival, Op) {
+		t.Fatal("callback called for invalid bounds")
+		return ival{}, OpKeep
+	}); ok {
+		t.Fatal("Modify with invalid bounds")
+	}
+	mustPanic(t, "Insert invalid", "invalid bounds", func() { tx.Insert(mk(0, 5, 1)) })
+
+	if got, ok := tx.Lookup(mk(0, 3, 3)); !ok || got != mk(0, 3, 4) {
+		t.Fatalf("Txn.Lookup: %v %v", got, ok)
+	}
+
+	// commit: the start tree is unchanged, the transaction is closed
+	committed := tx.Commit()
+	if tree.Size() != 2 || committed.Size() != 3 {
+		t.Fatalf("Size: start %d, committed %d", tree.Size(), committed.Size())
+	}
+	mustPanic(t, "use after Commit", "used after Commit", func() { tx.Size() })
+	mustPanic(t, "Commit twice", "used after Commit", func() { tx.Commit() })
+
+	// a transaction from a nil tree
+	var nilTree *Tree[ival]
+	tx = nilTree.Txn()
+	tx.Insert(q)
+	if tx.Commit().Size() != 1 {
+		t.Fatal("Txn from nil tree")
+	}
+}
+
+func TestTxnCopiesEachNodeOnce(t *testing.T) {
+	t.Parallel()
+	g := gen{r: rand.New(rand.NewPCG(5, 6)), width: 1 << 30, doms: 1}
+	tree, m := randomTree(g, 1000)
+	tx := tree.Txn()
+
+	// the same update again and again: after the first one, the path is
+	// owned and nothing is copied any more
+	it := m[len(m)/2]
+	tx.Insert(it)
+	owned := len(tx.w.owned)
+	for range 100 {
+		tx.Insert(it)
+	}
+	if len(tx.w.owned) != owned {
+		t.Fatalf("owned nodes grew from %d to %d", owned, len(tx.w.owned))
+	}
+}

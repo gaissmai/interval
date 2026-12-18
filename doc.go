@@ -52,7 +52,9 @@
 // In place: [Tree.Insert], [Tree.Delete], [Tree.Modify] and [Tree.Union].
 // Persistent, returning a new tree and leaving the old one unchanged:
 // [Tree.InsertPersist], [Tree.DeletePersist], [Tree.ModifyPersist] and
-// [Tree.UnionPersist]. See [Tree] for the use with concurrent readers.
+// [Tree.UnionPersist]. In a transaction, many updates at once and one new
+// tree at the end: [Tree.Txn]. See [Tree] for the use with concurrent
+// readers.
 //
 // # Implementation
 //

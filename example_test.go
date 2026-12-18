@@ -165,3 +165,28 @@ func ExampleTree_Overlapping() {
 	// conflict: 192.168.0.20-192.168.0.29
 	// conflict: 192.168.0.30-192.168.0.39
 }
+
+func ExampleTree_Txn() {
+	var current atomic.Pointer[interval.Tree[*Rule]]
+	current.Store(interval.New(&Rule{mustRange("10.0.0.0/8"), "allow"}))
+	before := current.Load()
+
+	// many updates, one new tree; the readers keep using the old one
+	tx := current.Load().Txn()
+	tx.Insert(&Rule{mustRange("10.1.0.0/16"), "deny"})
+	tx.Insert(&Rule{mustRange("10.2.0.0/16"), "log"})
+	tx.Delete(mustRange("10.0.0.0/8"))
+	current.Store(tx.Commit())
+
+	fmt.Print(before)
+	fmt.Println("---")
+	fmt.Print(current.Load())
+
+	// Output:
+	// domain 0 (1 interval)
+	// └─ 10.0.0.0/8 allow
+	// ---
+	// domain 0 (2 intervals)
+	// ├─ 10.1.0.0/16 deny
+	// └─ 10.2.0.0/16 log
+}
