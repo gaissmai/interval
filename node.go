@@ -100,6 +100,11 @@ func (n *node[T]) covers(lo, hi Uint128) bool {
 // seed makes the priorities unpredictable from outside the process, a
 // protection against inputs crafted to unbalance the treaps. Within a
 // process the priorities, and so the shapes, are deterministic.
+//
+// It must be global: Union and Equal rely on all trees of the process
+// using the same priorities.
+//
+//nolint:gochecknoglobals // process-wide hash seed, set once, read only
 var seed = rand.Uint64()
 
 // mix is the 64-bit finalizer of MurmurHash3.
