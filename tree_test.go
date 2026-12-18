@@ -88,6 +88,21 @@ func TestInvalid(t *testing.T) {
 	mustPanic(t, "InsertPersist", "invalid bounds", func() { tree.InsertPersist(bad) })
 	mustPanic(t, "New", "invalid bounds", func() { New(bad) })
 
+	// Modify with invalid bounds doesn't call the callback and stores nothing
+	store := func(ival, bool) (ival, Op) {
+		t.Fatal("Modify called the callback for invalid bounds")
+		return bad, OpStore
+	}
+	if item, ok := tree.Modify(bad, store); ok || item != (ival{}) {
+		t.Fatalf("Modify with invalid bounds returned %v %v", item, ok)
+	}
+	if pt, item, ok := tree.ModifyPersist(bad, store); pt != tree || ok || item != (ival{}) {
+		t.Fatalf("ModifyPersist with invalid bounds returned %v %v, same tree %v", item, ok, pt == tree)
+	}
+	if tree.Size() != 1 {
+		t.Fatalf("Size %d after Modify with invalid bounds", tree.Size())
+	}
+
 	// queries with invalid bounds find nothing
 	if _, ok := tree.Lookup(bad); ok {
 		t.Fatal("Lookup with invalid bounds")
