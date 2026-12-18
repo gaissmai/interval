@@ -90,7 +90,8 @@ type Interval interface {
 // persistent and transaction variants) and the queries Get, Lookup,
 // LookupOuter and Overlaps take O(log n) expected time, the treap is
 // balanced by its random priorities. Supersets and Overlapping take
-// O((k+1) log n) for k results: every subtree they enter holds a result.
+// O((k+1) log n) for k results: apart from one search path, every subtree
+// they enter holds a result.
 //
 // The operations on whole trees are not logarithmic. New sorts the items
 // in O(n log n) and builds the treaps in O(n). Union and UnionPersist of
@@ -161,6 +162,9 @@ func (op Op) String() string {
 // New sorts the items, O(n log n), and builds the treaps from the sorted
 // items in linear time, which is much faster than inserting the items one
 // by one.
+//
+// New panics if the bounds of an item are invalid, lo > hi, as Insert
+// does.
 func New[T Interval](items ...T) *Tree[T] {
 	t := new(Tree[T])
 	if len(items) == 0 {
@@ -215,7 +219,8 @@ func New[T Interval](items ...T) *Tree[T] {
 	return t
 }
 
-// FromSeq returns a tree with the items of seq, see [New].
+// FromSeq returns a tree with the items of seq, see [New]. It panics if
+// the bounds of an item are invalid, lo > hi.
 func FromSeq[T Interval](seq iter.Seq[T]) *Tree[T] {
 	return New(slices.Collect(seq)...)
 }
@@ -285,6 +290,11 @@ func (t *Tree[T]) Delete[Q Interval](q Q) {
 // returned item, Modify calls it to check the bounds. Any other Op than
 // the three above panics.
 //
+// A persistent version of t made in cb, e.g. with InsertPersist or a
+// transaction, shares the node of q with t: replacing its item with
+// OpStore changes that version too. Make persistent versions after
+// Modify, see Persistence in [Tree].
+//
 // If the bounds of q are invalid, lo > hi, Modify doesn't call cb and
 // returns the zero value and false.
 func (t *Tree[T]) Modify[Q Interval](q Q, cb func(old T, found bool) (T, Op)) (item T, exists bool) {
@@ -343,11 +353,14 @@ func (t *Tree[T]) callModify(cb func(old T, found bool) (T, Op), old T, found bo
 }
 
 // Union inserts all items of o into t. For intervals in both trees the
-// item of o wins. o is not changed.
+// item of o wins. o is not changed, as long as it shares no nodes with t.
 //
-// The nodes of o are copied, t and o share no nodes afterwards. o must not
-// share nodes with t, e.g. o from a persistent update of t: use
-// [Tree.UnionPersist] or a clone of o then.
+// The nodes of o are copied, t and o share no nodes afterwards. But
+// Union changes the nodes of t in place: if o shares nodes with t, e.g. o
+// comes from a persistent update of t or t from one of o, o would change
+// too. A clone of o doesn't help, it is t whose nodes are changed. Use
+// [Tree.UnionPersist] then, or Union on a clone of t, see Persistence in
+// [Tree].
 func (t *Tree[T]) Union(o *Tree[T]) {
 	t.copyCheck()
 	if o == nil || o == t {
