@@ -1,6 +1,6 @@
 package interval
 
-import "math/rand/v2"
+import "hash/maphash"
 
 // node is a node of the augmented treap, one treap per domain.
 //
@@ -87,33 +87,23 @@ func (n *node[T]) covers(lo, hi Uint128) bool {
 
 // ---- priorities ----
 
-// seed makes the priorities unpredictable from outside the process, a
-// protection against inputs crafted to unbalance the treaps. Within a
-// process the priorities, and so the shapes, are deterministic.
+// seed is the key of the hash for the priorities. It makes the priorities
+// unpredictable from outside the process, a protection against inputs
+// crafted to unbalance the treaps. Within a process the priorities, and so
+// the shapes, are deterministic.
 //
 // It must be global: Union and Equal rely on all trees of the process
 // using the same priorities.
 //
 //nolint:gochecknoglobals // process-wide hash seed, set once, read only
-var seed = rand.Uint64()
+var seed = maphash.MakeSeed()
 
-// mix is the 64-bit finalizer of MurmurHash3.
-func mix(x uint64) uint64 {
-	x ^= x >> 33
-	x *= 0xff51afd7ed558ccd
-	x ^= x >> 33
-	x *= 0xc4ceb9fe1a85ec53
-	x ^= x >> 33
-	return x
-}
-
-// prio returns the heap priority of the interval [lo, hi].
+// prio returns the heap priority of the interval [lo, hi]: the upper 32
+// bits of a keyed hash of its bounds. hash/maphash is a hash for hash
+// tables, resistant to inputs crafted to collide; it costs about 10 ns,
+// once per insert, the queries never compute it.
 func prio(lo, hi Uint128) uint32 {
-	h := mix(seed ^ lo.Hi)
-	h = mix(h ^ lo.Lo)
-	h = mix(h ^ hi.Hi)
-	h = mix(h ^ hi.Lo)
-	return uint32(h >> 32)
+	return uint32(maphash.Comparable(seed, [4]uint64{lo.Hi, lo.Lo, hi.Hi, hi.Lo}) >> 32)
 }
 
 // above reports whether a belongs above b in the heap. Equal priorities of
