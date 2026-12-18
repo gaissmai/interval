@@ -243,7 +243,10 @@ func TestModel(t *testing.T) {
 			g.doms = 1
 			g.width = 10
 		}
-		t.Run(fmt.Sprint(seed), func(t *testing.T) { runModel(t, g, 400) })
+		t.Run(fmt.Sprint(seed), func(t *testing.T) {
+			t.Parallel()
+			runModel(t, g, 400)
+		})
 	}
 }
 
