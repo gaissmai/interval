@@ -95,7 +95,8 @@ type Interval interface {
 // The operations on whole trees are not logarithmic. New sorts the items
 // in O(n log n) and builds the treaps in O(n). Union and UnionPersist of
 // trees with m and n intervals, m <= n, take O(m log(n/m + 1)) expected
-// time; Union copies the nodes of its argument first, O(m) more. Clone,
+// time for the merge; Union copies all nodes of its argument o first, which
+// adds O(size(o)), whether o is the smaller or the larger tree. Clone,
 // Equal, All and Backward take O(n), Equal less for versions that share
 // nodes.
 //
