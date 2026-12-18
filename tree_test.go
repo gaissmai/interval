@@ -323,3 +323,42 @@ func reflectCopy[S any](src *S) *S {
 	reflect.ValueOf(dst).Elem().Set(reflect.ValueOf(src).Elem())
 	return dst
 }
+
+// Item is an interface item type with Clone and Equal methods. As in
+// bart, the methods are detected on the type T, not on the dynamic type of
+// an item: for an interface type T they are not used.
+type Item interface {
+	Interval
+	Clone() Item
+	Equal(Item) bool
+}
+
+type sliceItem struct {
+	ival
+	data []int
+}
+
+func (s *sliceItem) Clone() Item { return &sliceItem{s.ival, slices.Clone(s.data)} }
+
+func (s *sliceItem) Equal(o Item) bool {
+	x, ok := o.(*sliceItem)
+	return ok && s.ival == x.ival && slices.Equal(s.data, x.data)
+}
+
+func TestInterfaceItemMethods(t *testing.T) {
+	t.Parallel()
+	orig := &sliceItem{mk(0, 1, 2), []int{1}}
+	tree := New[Item](orig)
+
+	// Clone copies by assignment: the item is shared
+	c := tree.Clone()
+	if got, _ := c.Get(mk(0, 1, 2)); got != Item(orig) {
+		t.Fatal("Clone of an interface item type must copy by assignment")
+	}
+
+	// Equal compares with ==: equal content in another pointer differs
+	other := New[Item](&sliceItem{mk(0, 1, 2), []int{1}})
+	if !c.Equal(tree) || other.Equal(tree) {
+		t.Fatal("Equal of an interface item type must compare with ==")
+	}
+}

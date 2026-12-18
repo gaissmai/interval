@@ -455,6 +455,10 @@ func (t *Tree[T]) Size() int {
 // otherwise items are copied by assignment, which shares whatever they
 // point to. If Clone has a pointer receiver, it should handle nil
 // receivers.
+//
+// The decision is made on the type T, as in bart, not on the dynamic type
+// of an item: for an interface type T, e.g. any, items are always copied
+// by assignment.
 func (t *Tree[T]) Clone() *Tree[T] {
 	c := new(Tree[T])
 	if t == nil {
@@ -474,6 +478,9 @@ func (t *Tree[T]) Clone() *Tree[T] {
 // Items are compared with their method Equal(T) bool, if T has one, else
 // with ==. Equal panics if T is neither comparable nor has an Equal
 // method, as soon as two items are compared.
+//
+// The decision is made on the type T, as in bart, not on the dynamic type
+// of an item: for an interface type T, e.g. any, it is always ==.
 func (t *Tree[T]) Equal(o *Tree[T]) bool {
 	if t == o {
 		return true
@@ -563,6 +570,10 @@ func mustHaveBounds[T Interval](item T, dom uint8, lo, hi Uint128) {
 }
 
 // cloneFnFor returns the Clone method of T as a function, or nil.
+//
+// The decision is made on the type T, as in bart, not on the dynamic type
+// of an item: for an interface type T the zero value is nil, so items are
+// always copied by assignment.
 func cloneFnFor[T any]() func(T) T {
 	var zero T
 	if _, ok := any(zero).(interface{ Clone() T }); ok {
@@ -572,7 +583,8 @@ func cloneFnFor[T any]() func(T) T {
 }
 
 // equalFnFor returns the Equal method of T as a function, or a comparison
-// with ==.
+// with ==. The decision is made on the type T, see cloneFnFor: for an
+// interface type T it is always ==.
 func equalFnFor[T any]() func(T, T) bool {
 	var zero T
 	if _, ok := any(zero).(interface{ Equal(T) bool }); ok {
