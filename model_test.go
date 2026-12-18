@@ -257,7 +257,7 @@ func runModel(t *testing.T, g gen, steps int) {
 
 	for step := range steps {
 		it := g.ival()
-		switch op := g.r.IntN(12); op {
+		switch op := g.r.IntN(13); op {
 		case 0, 1, 2:
 			tree.Insert(it)
 			m.insert(it)
@@ -304,6 +304,8 @@ func runModel(t *testing.T, g gen, steps int) {
 			for _, x := range om {
 				m.insert(x)
 			}
+		case 12:
+			txnStep(t, g, &tree, &m, &versions)
 		case 11:
 			// rebuild with New: same set, same shape
 			nt := New(collect(tree.All())...)
@@ -395,4 +397,91 @@ func randomTree(g gen, n int) (*Tree[ival], model) {
 		m.insert(items[i])
 	}
 	return New(items...), m
+}
+
+// txnStep runs a transaction with a few random updates on tree. The
+// transaction is checked after every update, the tree it started from must
+// stay unchanged; after the commit the new tree replaces it.
+func txnStep(t *testing.T, g gen, tree **Tree[ival], m *model, versions *[]version) {
+	t.Helper()
+	start, startModel := *tree, m.clone()
+	tx := start.Txn()
+
+	for range 1 + g.r.IntN(20) {
+		it := g.ival()
+		switch g.r.IntN(5) {
+		case 0, 1:
+			tx.Insert(it)
+			m.insert(it)
+		case 2:
+			q := it
+			if len(*m) > 0 {
+				q = (*m)[g.r.IntN(len(*m))]
+			}
+			tx.Delete(q)
+			m.delete(q)
+		case 3:
+			q := it
+			if len(*m) > 0 && g.r.IntN(2) == 0 {
+				q = (*m)[g.r.IntN(len(*m))]
+			}
+			op := Op(g.r.IntN(3))
+			n := q
+			n.val = g.r.IntN(1000)
+			tx.Modify(q, func(ival, bool) (ival, Op) { return n, op })
+			switch op {
+			case OpStore:
+				m.insert(n)
+			case OpDelete:
+				m.delete(q)
+			}
+		case 4:
+			o, om := randomTree(g, g.r.IntN(10))
+			tx.Union(o)
+			for _, x := range om {
+				m.insert(x)
+			}
+		}
+
+		checkTxn(t, tx, *m)
+		if len(*m) > 0 {
+			q := (*m)[g.r.IntN(len(*m))]
+			if got, ok := tx.Get(q); !ok || got != q {
+				t.Fatalf("Txn.Get(%v): got %v %v", q, got, ok)
+			}
+		}
+	}
+
+	committed := tx.Commit()
+	checkTree(t, committed, *m)
+	checkTree(t, start, startModel) // the tree the transaction started from
+	*versions = append(*versions, version{start, startModel})
+	*tree = committed.Clone() // decouple for further in place updates
+}
+
+// checkTxn compares the transaction with the model and checks its owned
+// set: every owned node must be part of the current treaps. A node that
+// left the treaps but stayed in the set would be kept alive until the
+// commit, and a later writable call on a node that is no longer reachable
+// would be a bug anyway.
+func checkTxn(tb testing.TB, tx *Txn[ival], m model) {
+	tb.Helper()
+	view := &Tree[ival]{roots: tx.roots}
+	checkInvariants(tb, view)
+	if got := collect(view.All()); !sameIvals(got, m) {
+		tb.Fatalf("Txn content:\n got  %v\n want %v", got, m)
+	}
+	if tx.Size() != len(m) {
+		tb.Fatalf("Txn.Size: got %d, want %d", tx.Size(), len(m))
+	}
+
+	reachable := map[*node[ival]]bool{}
+	for _, root := range tx.roots {
+		root.walk(func(n *node[ival]) { reachable[n] = true })
+	}
+	for n := range tx.w.owned {
+		if !reachable[n] {
+			tb.Fatalf("Txn owns node %v, which is not part of the treaps", n.item)
+		}
+	}
 }

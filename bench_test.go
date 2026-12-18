@@ -262,3 +262,38 @@ func BenchmarkSupersets(b *testing.B) {
 		})
 	}
 }
+
+// BenchmarkBatch applies 1000 inserts to a tree, as a chain of persistent
+// updates and as one transaction; per op is the whole batch.
+func BenchmarkBatch(b *testing.B) {
+	const batch = 1000
+	for _, n := range benchSizes {
+		f := getFixture(n)
+		r := rand.New(rand.NewPCG(3, 4))
+		extra := make([]*Rule, batch)
+		for i, x := range genRanges(r, batch) {
+			extra[i] = &Rule{ipRange: x}
+		}
+
+		b.Run(fmt.Sprintf("InsertPersist/%d", n), func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				t := f.tree
+				for _, rule := range extra {
+					t = t.InsertPersist(rule)
+				}
+				sinkTree = t
+			}
+		})
+		b.Run(fmt.Sprintf("Txn/%d", n), func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				tx := f.tree.Txn()
+				for _, rule := range extra {
+					tx.Insert(rule)
+				}
+				sinkTree = tx.Commit()
+			}
+		})
+	}
+}

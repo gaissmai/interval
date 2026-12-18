@@ -72,6 +72,10 @@ type Interval interface {
 // [Tree.Clone] returns a tree that shares no nodes, in place updates are
 // allowed on it again.
 //
+// Many updates at once are much cheaper in a transaction, see [Tree.Txn]:
+// it copies each node only once and returns one new tree at the end,
+// instead of a new version per update.
+//
 // # Copies
 //
 // A copy of a Tree by value shares all nodes with the original. Two checks
@@ -219,7 +223,7 @@ func (t *Tree[T]) Insert(item T) {
 	mustBeValid(lo, hi)
 
 	rp := t.rootPtr(dom)
-	*rp = insert(*rp, newNode(lo, hi, item), false)
+	*rp = insert(*rp, newNode(lo, hi, item), writer[T]{})
 }
 
 // Delete removes the interval with the domain and bounds of q, if it
@@ -229,7 +233,7 @@ func (t *Tree[T]) Delete[Q Interval](q Q) {
 	dom, lo, hi := q.Bounds()
 
 	if root := t.root(dom); root != nil {
-		t.roots[dom], _ = remove(root, lo, hi, false)
+		t.roots[dom], _ = remove(root, lo, hi, writer[T]{})
 	}
 }
 
@@ -299,13 +303,13 @@ func (t *Tree[T]) Modify[Q Interval](q Q, cb func(old T, found bool) (T, Op)) (i
 			n.item = newItem
 		} else {
 			rp := t.rootPtr(dom)
-			*rp = insert(*rp, newNode(lo, hi, newItem), false)
+			*rp = insert(*rp, newNode(lo, hi, newItem), writer[T]{})
 		}
 		return newItem, true
 
 	case OpDelete:
 		if n != nil {
-			t.roots[dom], _ = remove(t.roots[dom], lo, hi, false)
+			t.roots[dom], _ = remove(t.roots[dom], lo, hi, writer[T]{})
 		}
 		return item, false
 
@@ -346,7 +350,7 @@ func (t *Tree[T]) Union(o *Tree[T]) {
 			continue
 		}
 		rp := t.rootPtr(uint8(dom))
-		*rp = union(*rp, cloneNodes(root, nil), false, true)
+		*rp = union(*rp, cloneNodes(root, nil), writer[T]{}, true)
 	}
 }
 
@@ -363,7 +367,7 @@ func (t *Tree[T]) InsertPersist(item T) *Tree[T] {
 
 	pt := t.shallowCopy()
 	rp := pt.rootPtr(dom)
-	*rp = insert(*rp, newNode(lo, hi, item), true)
+	*rp = insert(*rp, newNode(lo, hi, item), writer[T]{persist: true})
 	return pt
 }
 
@@ -373,7 +377,7 @@ func (t *Tree[T]) InsertPersist(item T) *Tree[T] {
 func (t *Tree[T]) DeletePersist[Q Interval](q Q) *Tree[T] {
 	dom, lo, hi := q.Bounds()
 
-	root, found := remove(t.root(dom), lo, hi, true)
+	root, found := remove(t.root(dom), lo, hi, writer[T]{persist: true})
 	if !found {
 		return t
 	}
@@ -423,9 +427,9 @@ func (t *Tree[T]) ModifyPersist[Q Interval](q Q, cb func(old T, found bool) (T, 
 		pt = t.shallowCopy()
 		rp := pt.rootPtr(dom)
 		if n != nil {
-			*rp = replace(root, lo, hi, newItem)
+			*rp = setItem(root, lo, hi, newItem, writer[T]{persist: true})
 		} else {
-			*rp = insert(root, newNode(lo, hi, newItem), true)
+			*rp = insert(root, newNode(lo, hi, newItem), writer[T]{persist: true})
 		}
 		return pt, newItem, true
 
@@ -434,7 +438,7 @@ func (t *Tree[T]) ModifyPersist[Q Interval](q Q, cb func(old T, found bool) (T, 
 			return t, item, false
 		}
 		pt = t.shallowCopy()
-		pt.roots[dom], _ = remove(root, lo, hi, true)
+		pt.roots[dom], _ = remove(root, lo, hi, writer[T]{persist: true})
 		return pt, item, false
 
 	default:
@@ -459,7 +463,7 @@ func (t *Tree[T]) UnionPersist(o *Tree[T]) *Tree[T] {
 			continue
 		}
 		rp := pt.rootPtr(uint8(dom))
-		*rp = union(*rp, root, true, true)
+		*rp = union(*rp, root, writer[T]{persist: true}, true)
 	}
 	return pt
 }

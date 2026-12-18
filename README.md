@@ -24,6 +24,7 @@ port ranges, version ranges.
 
 - in place and persistent (immutable) updates, lock-free readers with a
   single writer
+- transactions: many updates at once, each node copied only once
 - generic query methods, allocation free
 - iterators for all set queries
 - the zero value is ready to use
@@ -79,6 +80,18 @@ current.Store(current.Load().InsertPersist(rule))
 rule, ok := current.Load().Lookup(q)
 ```
 
+Many updates at once, e.g. the reload of an access list, in one
+transaction: each node is copied only once, and the readers see either
+the old or the new tree.
+
+```go
+tx := current.Load().Txn()
+for _, rule := range changed {
+	tx.Insert(rule)
+}
+current.Store(tx.Commit())
+```
+
 ## API
 
 ```go
@@ -102,6 +115,16 @@ func (t *Tree[T]) InsertPersist(item T) *Tree[T]
 func (t *Tree[T]) DeletePersist[Q Interval](q Q) *Tree[T]
 func (t *Tree[T]) ModifyPersist[Q Interval](q Q, cb func(old T, found bool) (T, Op)) (pt *Tree[T], item T, exists bool)
 func (t *Tree[T]) UnionPersist(o *Tree[T]) *Tree[T]
+
+func (t *Tree[T]) Txn() *Txn[T]
+func (tx *Txn[T]) Insert(item T)
+func (tx *Txn[T]) Delete[Q Interval](q Q)
+func (tx *Txn[T]) Modify[Q Interval](q Q, cb func(old T, found bool) (T, Op)) (item T, exists bool)
+func (tx *Txn[T]) Union(o *Tree[T])
+func (tx *Txn[T]) Get[Q Interval](q Q) (item T, ok bool)
+func (tx *Txn[T]) Lookup[Q Interval](q Q) (item T, ok bool)
+func (tx *Txn[T]) Size() int
+func (tx *Txn[T]) Commit() *Tree[T]
 
 func (t *Tree[T]) Get[Q Interval](q Q) (item T, ok bool)
 func (t *Tree[T]) Lookup[Q Interval](q Q) (item T, ok bool)
@@ -145,7 +168,7 @@ v0.11 is a redesign, the API is not compatible.
 | `Precedes` / `PrecededBy` | `Before` / `After` |
 | `Visit`, `Min`, `Max` | `All`, `Backward` |
 | `Statistics`, `FprintBST` | removed |
-| – | `Modify`, `ModifyPersist`, `Size`, `Equal`, `FromSeq` |
+| – | `Modify`, `ModifyPersist`, `Txn`, `Size`, `Equal`, `FromSeq` |
 
 Behavior changes:
 
