@@ -199,20 +199,35 @@ by Guy E. Blelloch and Margaret Reid-Miller.
 
 Random IP ranges, 75% IPv4 and 25% IPv6, 70% prefixes and 30% arbitrary
 ranges; queries for single addresses, half of them inside a stored range.
-Items are pointers. Compared with v0.10 on the same data, ns/op:
+Items are pointers. Median ns/op of six runs, Go 1.27 on an AMD EPYC 9275F:
 
-| | v0.10 | v0.11 | v0.10 | v0.11 |
+| | 1k | 10k | 100k | 1M | allocs/op |
+|---|---:|---:|---:|---:|---:|
+| Get | 39 | 89 | 167 | 494 | 0 |
+| Lookup | 75 | 121 | 213 | 535 | 0 |
+| LookupOuter | 73 | 106 | 163 | 266 | 0 |
+| Overlaps | 63 | 86 | 120 | 194 | 0 |
+| Supersets, all | 147 | 219 | 616 | 3850 | 3 |
+| Insert | 165 | 234 | 366 | 712 | 1 |
+| Delete + Insert | 298 | 488 | 679 | 1393 | 1 |
+| InsertPersist | 847 | 1154 | 1705 | 2171 | 15–29 |
+| New, per item | 132 | 212 | 262 | 302 | 1 per item |
+
+1000 inserts into a tree of the given size, as 1000 persistent updates or
+as one transaction, µs per batch:
+
+| | 1k | 10k | 100k | 1M |
 |---|---:|---:|---:|---:|
-| **size** | **10k** | **10k** | **1M** | **1M** |
-| Lookup | 1345 | 252 | 3782 | 1267 |
-| LookupOuter | 5108 | 221 | 13674 | 660 |
-| Overlaps | 1701 | 176 | 2878 | 556 |
-| Get | 594 | 186 | 1996 | 1079 |
-| Supersets, all | 9384 | 384 | 94883 | 7600 |
-| Insert | 2767 | 407 | 8625 | 1469 |
-| InsertPersist | 6357 | 2215 | 9621 | 3777 |
-| New, per item | 2195 | 348 | 6896 | 502 |
+| 1000× InsertPersist | 881 | 1121 | 1548 | 1988 |
+| one Txn, 1000× Insert | 470 | 871 | 1529 | 2127 |
+| allocs, persistent / Txn | 15648 / 1922 | 19148 / 4967 | 24947 / 9176 | 28067 / 13654 |
 
-The lookups and `Overlaps` don't allocate, the iterators allocate three
-small objects per call. Measured with Go 1.27 on a 2-core Intel Xeon VM at
-2.1 GHz; run `go test -bench .` for your machine.
+A transaction pays off most when the updates are close together and share
+their paths; for random updates in a large tree it saves allocations, not
+time.
+
+Compared with v0.10 on the same data and the same machine (a 2-core VM),
+v0.11 is 2x to 24x faster for the queries and 2.5x to 14x for the
+updates and New.
+
+Run `go test -bench .` for your machine.
