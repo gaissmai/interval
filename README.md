@@ -183,7 +183,8 @@ Behavior changes:
 The intervals of a domain are kept in a treap, a randomized balanced binary
 search tree, sorted by lo ascending and hi descending and augmented with the
 largest hi of each subtree. The priorities are hashes of the bounds, so the
-shape depends only on the content. A node is 80 bytes plus the item.
+shape depends only on the content. A node is 72 bytes plus the item, on a 64-bit architecture and subject
+to alignment; with a pointer as item it is 80 bytes.
 
 To learn about treaps, see the lectures by Pavel Mavrin, e.g.
 "[Treaps, implicit keys]", and the paper "[Fast Set Operations Using Treaps]"

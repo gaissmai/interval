@@ -107,6 +107,7 @@ func (tx *Txn[T]) Commit() *Tree[T] {
 func (tx *Txn[T]) Insert(item T) {
 	tx.mustBeWritable()
 	dom, lo, hi := item.Bounds()
+	tx.mustBeWritable() // Bounds is foreign code, it could have committed tx
 	mustBeValid(lo, hi)
 
 	rp := tx.rootPtr(dom)
@@ -118,6 +119,7 @@ func (tx *Txn[T]) Insert(item T) {
 func (tx *Txn[T]) Delete[Q Interval](q Q) {
 	tx.mustBeWritable()
 	dom, lo, hi := q.Bounds()
+	tx.mustBeWritable() // Bounds is foreign code, it could have committed tx
 
 	if root := tx.root(dom); root != nil {
 		tx.roots[dom], _ = remove(root, lo, hi, tx.w)
@@ -137,6 +139,7 @@ func (tx *Txn[T]) Delete[Q Interval](q Q) {
 func (tx *Txn[T]) Modify[Q Interval](q Q, cb func(old T, found bool) (T, Op)) (item T, exists bool) {
 	tx.mustBeWritable()
 	dom, lo, hi := q.Bounds()
+	tx.mustBeWritable() // Bounds is foreign code, it could have committed tx
 	if less(hi, lo) {
 		return item, false
 	}
@@ -201,6 +204,7 @@ func (tx *Txn[T]) Union(o *Tree[T]) {
 func (tx *Txn[T]) Get[Q Interval](q Q) (item T, ok bool) {
 	tx.mustBeOpen()
 	dom, lo, hi := q.Bounds()
+	tx.mustBeOpen() // Bounds is foreign code, it could have committed tx
 	if n := find(tx.root(dom), lo, hi); n != nil {
 		return n.item, true
 	}
@@ -212,6 +216,7 @@ func (tx *Txn[T]) Get[Q Interval](q Q) (item T, ok bool) {
 func (tx *Txn[T]) Lookup[Q Interval](q Q) (item T, ok bool) {
 	tx.mustBeOpen()
 	dom, lo, hi := q.Bounds()
+	tx.mustBeOpen() // Bounds is foreign code, it could have committed tx
 	if less(hi, lo) {
 		return
 	}

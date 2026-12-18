@@ -2,6 +2,7 @@ package interval
 
 import (
 	"errors"
+	"math"
 	"math/rand/v2"
 	"reflect"
 	"slices"
@@ -566,5 +567,72 @@ func TestTxnCopiesEachNodeOnce(t *testing.T) {
 	}
 	if len(tx.w.owned) != owned {
 		t.Fatalf("owned nodes grew from %d to %d", owned, len(tx.w.owned))
+	}
+}
+
+// txnHook commits a transaction in Bounds.
+type txnHook struct {
+	ival
+	tx *Txn[txnHook]
+}
+
+func (h txnHook) Bounds() (uint8, Uint128, Uint128) {
+	if h.tx != nil {
+		h.tx.Commit()
+	}
+	return h.ival.Bounds()
+}
+
+func TestTxnBoundsCommits(t *testing.T) {
+	t.Parallel()
+	for name, op := range map[string]func(tx *Txn[txnHook], q txnHook){
+		"Insert": func(tx *Txn[txnHook], q txnHook) { tx.Insert(q) },
+		"Delete": func(tx *Txn[txnHook], q txnHook) { tx.Delete(q) },
+		"Modify": func(tx *Txn[txnHook], q txnHook) {
+			tx.Modify(q, func(o txnHook, _ bool) (txnHook, Op) { return o, OpKeep })
+		},
+		"Get":    func(tx *Txn[txnHook], q txnHook) { tx.Get(q) },
+		"Lookup": func(tx *Txn[txnHook], q txnHook) { tx.Lookup(q) },
+	} {
+		tx := New(txnHook{ival: mk(0, 1, 2)}).Txn()
+		q := txnHook{ival: mk(0, 1, 2), tx: tx}
+		mustPanic(t, name, "used after Commit", func() { op(tx, q) })
+	}
+}
+
+// nanItem is not equal to itself.
+type nanItem struct {
+	ival
+	f float64
+}
+
+func TestEqualSharedNaN(t *testing.T) {
+	t.Parallel()
+	a := New(nanItem{mk(0, 1, 2), math.NaN()})
+	if same := a; !a.Equal(same) {
+		t.Fatal("t.Equal(t) must be true, shared parts are not compared")
+	}
+	b := New(nanItem{mk(0, 1, 2), math.NaN()})
+	if a.Equal(b) {
+		t.Fatal("NaN in unshared parts must be compared")
+	}
+}
+
+// countWriter counts the writes.
+type countWriter struct{ n int }
+
+func (c *countWriter) Write(p []byte) (int, error) {
+	if len(p) == 0 {
+		panic("empty write")
+	}
+	c.n++
+	return len(p), nil
+}
+
+func TestFprintNoEmptyWrite(t *testing.T) {
+	t.Parallel()
+	var cw countWriter
+	if err := New(mk(0, 1, 2), mk(1, 3, 4)).Fprint(&cw); err != nil || cw.n != 4 {
+		t.Fatalf("Fprint: err %v, %d writes", err, cw.n)
 	}
 }

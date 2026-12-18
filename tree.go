@@ -86,10 +86,18 @@ type Interval interface {
 //
 // # Complexity
 //
-// Updates, Get, Lookup, LookupOuter and Overlaps take O(log n) expected
-// time, the treap is balanced by its random priorities. Supersets and
-// Overlapping take O((k+1) log n) for k results: every subtree they enter
-// holds a result. All and Backward take O(n).
+// The updates of a single interval (Insert, Delete, Modify and their
+// persistent and transaction variants) and the queries Get, Lookup,
+// LookupOuter and Overlaps take O(log n) expected time, the treap is
+// balanced by its random priorities. Supersets and Overlapping take
+// O((k+1) log n) for k results: every subtree they enter holds a result.
+//
+// The operations on whole trees are not logarithmic. New sorts the items
+// in O(n log n) and builds the treaps in O(n). Union and UnionPersist of
+// trees with m and n intervals, m <= n, take O(m log(n/m + 1)) expected
+// time; Union copies the nodes of its argument first, O(m) more. Clone,
+// Equal, All and Backward take O(n), Equal less for versions that share
+// nodes.
 //
 // Subsets, Before and After prune by lo only. Subsets also visits the
 // intervals that start inside q but end after it, Before those that start
@@ -518,6 +526,14 @@ func (t *Tree[T]) Clone() *Tree[T] {
 //
 // The decision is made on the type T, not on the dynamic type
 // of an item: for an interface type T, e.g. any, it is always ==.
+//
+// Versions from persistent updates or transactions share most of their
+// nodes. Shared parts are equal without comparing them, so comparing two
+// versions costs only the parts where they differ; t.Equal(t) is true at
+// once. For items that are not equal to themselves, e.g. with a NaN, or
+// that are not comparable, the result then depends on the sharing: a
+// shared item counts as equal and does not panic, the same item in an
+// unshared part is compared.
 func (t *Tree[T]) Equal(o *Tree[T]) bool {
 	if t == o {
 		return true

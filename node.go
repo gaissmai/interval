@@ -160,7 +160,8 @@ func cloneNodes[T any](n *node[T], cloneFn func(T) T) *node[T] {
 
 // equalNodes reports whether the treaps a and b hold the same intervals
 // with equal items. Equal sets of intervals have the same shape, so a
-// parallel walk is enough.
+// parallel walk is enough. A shared subtree, a == b, is equal without
+// comparing its items, see Tree.Equal.
 func equalNodes[T any](a, b *node[T], eq func(T, T) bool) bool {
 	if a == b {
 		return true
