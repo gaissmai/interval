@@ -1,53 +1,24 @@
-package interval_test
+package interval
 
 import (
+	"math/rand/v2"
 	"testing"
-
-	"github.com/gaissmai/interval"
 )
 
-func FuzzLCPandSCP(f *testing.F) {
-	ivals := genUintIvals(100_000)
-	tree := interval.NewTree(cmpUintInterval, ivals...)
+// FuzzModel runs random sequences of updates and queries against the
+// reference model, see runModel.
+func FuzzModel(f *testing.F) {
+	f.Add(uint64(1), uint64(2), uint16(40), uint8(2), false)
+	f.Add(uint64(3), uint64(4), uint16(5), uint8(1), false)
+	f.Add(uint64(5), uint64(6), uint16(1000), uint8(3), true)
 
-	for i := 0; i < 100; i++ {
-		probe := genUintIvals(1)[0]
-		a := probe[0]
-		b := probe[1]
-		f.Add(a, b)
-	}
-
-	f.Fuzz(func(t *testing.T, a, b uint) {
-		probe := makeUintIval(a, b)
-
-		_, okLCP := tree.CoverLCP(probe)
-		_, okSCP := tree.CoverSCP(probe)
-
-		if okLCP != okSCP {
-			// okLCP and okSCP must be both true or both false
-			t.Fatalf("CoverLCP(%v) and CoverSCP(%v) mismatch", probe, probe)
+	f.Fuzz(func(t *testing.T, s1, s2 uint64, width uint16, doms uint8, wide bool) {
+		g := gen{
+			r:     rand.New(rand.NewPCG(s1, s2)),
+			width: uint64(width%2000) + 1,
+			doms:  int(doms%4) + 1,
+			wide:  wide,
 		}
-	})
-}
-
-func FuzzIntersects(f *testing.F) {
-	ivals := genUintIvals(10_000)
-	tree := interval.NewTree(cmpUintInterval, ivals...)
-
-	for i := 0; i < 10; i++ {
-		a := ivals[i][0]
-		b := ivals[i][1]
-		f.Add(a, b)
-	}
-
-	f.Fuzz(func(t *testing.T, a, b uint) {
-		probe := makeUintIval(a, b)
-
-		gotBool := tree.Intersects(probe)
-		gotSlice := tree.Intersections(probe)
-
-		if gotBool && gotSlice == nil || !gotBool && gotSlice != nil {
-			t.Fatalf("Intersects(%v) and Intersections(%v) mismatch", probe, probe)
-		}
+		runModel(t, g, 60)
 	})
 }

@@ -1,4 +1,5 @@
 # package interval
+
 [![Go Reference](https://pkg.go.dev/badge/github.com/gaissmai/interval.svg)](https://pkg.go.dev/github.com/gaissmai/interval#section-documentation)
 ![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/gaissmai/interval)
 [![CI](https://github.com/gaissmai/interval/actions/workflows/go.yml/badge.svg)](https://github.com/gaissmai/interval/actions/workflows/go.yml)
@@ -6,190 +7,184 @@
 [![Stand With Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/badges/StandWithUkraine.svg)](https://stand-with-ukraine.pp.ua)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-## API CHANGE !!!
-
-The API has changed from v0.9.1 to v0.10.0
-
 ## Overview
 
-`package interval` is an immutable datastructure for fast lookups in one dimensional intervals.
+`package interval` is a set of one-dimensional intervals with fast lookups:
+the most specific covering interval, all covering or covered intervals,
+overlaps, and more.
 
-The implementation is based on treaps, augmented for intervals. Treaps are randomized self balancing binary search trees.
+It is designed for IP ranges, e.g. in access control lists or IP address
+management, where arbitrary ranges like `10.0.0.3-10.0.0.17` occur and a
+prefix table doesn't fit. For IP prefixes alone, use
+[bart](https://github.com/gaissmai/bart). The package works for any interval
+type whose bounds map monotonically to unsigned 128-bit integers: time spans,
+port ranges, version ranges.
 
-The author is propably the first (in december 2022) using augmented treaps
-as a very promising [data structure] for the representation of dynamic IP address tables
-for arbitrary ranges, that enables most and least specific range matching and even more lookup methods
-returning sets of intervals.
+- in place and persistent (immutable) updates, lock-free readers with a
+  single writer
+- generic query methods, allocation free
+- iterators for all set queries
+- the zero value is ready to use
+- the API follows [bart](https://github.com/gaissmai/bart)
 
-The library can be used for all comparable one-dimensional intervals,
-but the author of the library uses it mainly for fast [IP range lookups] in access control lists (ACL)
-and in his own IP address management (IPAM) and network management software.
+Requires Go 1.27 (generic methods).
 
-The augmented treap is NOT limited to IP CIDR ranges unlike the prefix trie.
-Arbitrary IP ranges and both IP versions can be handled together in this data structure.
+## Usage
 
-Due to the nature of treaps the lookups and updates can be concurrently decoupled,
-without delayed rebalancing, promising to be a perfect match for a software-router or firewall.
-
-To familiarize yourself with treaps, see the extraordinarily good lectures from
-Pavel Mavrin about Algorithms and Datastructures e.g. "[Treaps, implicit keys]"
-or follow [some links about treaps] from one of the inventors.
-
-Especially useful is the paper "[Fast Set Operations Using Treaps]" by Guy E. Blelloch and Margaret Reid-Miller.
-
-[IP Range lookups]: https://github.com/gaissmai/iprange
-[data structure]: https://ieeexplore.ieee.org/abstract/document/912716
-[Treaps, implicit keys]: https://youtu.be/svAHk-FAQgM
-[some links about treaps]: http://faculty.washington.edu/aragon/treaps.html
-[Fast Set Operations Using Treaps]: https://www.cs.cmu.edu/~scandal/papers/treaps-spaa98.pdf
-
-## Compare function
-
-To apply this library to types of one-dimensional intervals, you must provide a compare function:
+Items implement one method:
 
 ```go
-  // cmp must return four int values:
-  //
-  //  ll: left  point interval a compared with left  point interval b (-1, 0, +1)
-  //  rr: right point interval a compared with right point interval b (-1, 0, +1)
-  //  lr: left  point interval a compared with right point interval b (-1, 0, +1)
-  //  rl: right point interval a compared with left  point interval b (-1, 0, +1)
-  //
-  func[T any] cmp(a, b T) (ll, rr, lr, rl int)
+type Interval interface {
+	Bounds() (dom uint8, lo, hi Uint128)
+}
+```
+
+The bounds are inclusive. The domain keeps unrelated intervals apart, e.g.
+IPv4 in domain 0 and IPv6 in domain 1. `Uint128` is an alias of the unnamed
+type `struct{ Hi, Lo uint64 }`, so a type can implement `Interval` without
+importing this package. The `IPRange` type of
+[iprange](https://github.com/gaissmai/iprange) does so.
+
+Payload is added by embedding:
+
+```go
+type Rule struct {
+	iprange.IPRange // provides Bounds
+	Action string
+}
+
+var acl interval.Tree[*Rule]
+acl.Insert(&Rule{r, "deny"})
+
+// queries take any Interval, not only the item type
+rule, ok := acl.Lookup(iprange.FromAddr(ip))
+
+for rule := range acl.Supersets(r) {
+	fmt.Println(rule)
+}
+```
+
+Lock-free readers with a single writer:
+
+```go
+var current atomic.Pointer[interval.Tree[*Rule]]
+current.Store(new(interval.Tree[*Rule]))
+
+// writer, one goroutine
+current.Store(current.Load().InsertPersist(rule))
+
+// readers, any number of goroutines, no locks
+rule, ok := current.Load().Lookup(q)
 ```
 
 ## API
+
 ```go
-  import "github.com/gaissmai/interval"
+import "github.com/gaissmai/interval"
 
-  type Tree[T any] struct{ ... }
-  func NewTree[T any](cmp func(a, b T) (ll, rr, lr, rl int), items ...T) *Tree[T]
+type Uint128 = struct{ Hi, Lo uint64 }
+type Interval interface{ Bounds() (dom uint8, lo, hi Uint128) }
+type Op int // OpKeep, OpStore, OpDelete
 
-  func NewTreeConcurrent[T any](jobs int, cmp func(a, b T) (ll, rr, lr, rl int), items ...T) *Tree[T]
+type Tree[T Interval] struct{ ... }
 
-  func (t *Tree[T]) Insert(items ...T)
-  func (t *Tree[T]) Delete(item T) bool
-  func (t *Tree[T]) Union(other *Tree[T], overwrite bool)
+func New[T Interval](items ...T) *Tree[T]
+func FromSeq[T Interval](seq iter.Seq[T]) *Tree[T]
 
-  func (t Tree[T]) InsertImmutable(items ...T) *Tree[T]
-  func (t Tree[T]) DeleteImmutable(item T) (*Tree[T], bool)
-  func (t Tree[T]) UnionImmutable(other *Tree[T], overwrite bool) *Tree[T]
-  func (t Tree[T]) Clone() *Tree[T]
+func (t *Tree[T]) Insert(item T)
+func (t *Tree[T]) Delete[Q Interval](q Q)
+func (t *Tree[T]) Modify[Q Interval](q Q, cb func(old T, found bool) (T, Op)) (item T, exists bool)
+func (t *Tree[T]) Union(o *Tree[T])
 
-  func (t Tree[T]) Find(item T) (result T, ok bool)
-  func (t Tree[T]) CoverLCP(item T) (result T, ok bool)
-  func (t Tree[T]) CoverSCP(item T) (result T, ok bool)
-  func (t Tree[T]) Intersects(item T) bool
+func (t *Tree[T]) InsertPersist(item T) *Tree[T]
+func (t *Tree[T]) DeletePersist[Q Interval](q Q) *Tree[T]
+func (t *Tree[T]) ModifyPersist[Q Interval](q Q, cb func(old T, found bool) (T, Op)) (pt *Tree[T], item T, exists bool)
+func (t *Tree[T]) UnionPersist(o *Tree[T]) *Tree[T]
 
-  func (t Tree[T]) Covers(item T) []T
-  func (t Tree[T]) Precedes(item T) []T
+func (t *Tree[T]) Get[Q Interval](q Q) (item T, ok bool)
+func (t *Tree[T]) Lookup[Q Interval](q Q) (item T, ok bool)
+func (t *Tree[T]) LookupOuter[Q Interval](q Q) (item T, ok bool)
+func (t *Tree[T]) Overlaps[Q Interval](q Q) bool
 
-  func (t Tree[T]) CoveredBy(item T) []T
-  func (t Tree[T]) PrecededBy(item T) []T
+func (t *Tree[T]) Supersets[Q Interval](q Q) iter.Seq[T]
+func (t *Tree[T]) Subsets[Q Interval](q Q) iter.Seq[T]
+func (t *Tree[T]) Overlapping[Q Interval](q Q) iter.Seq[T]
+func (t *Tree[T]) Before[Q Interval](q Q) iter.Seq[T]
+func (t *Tree[T]) After[Q Interval](q Q) iter.Seq[T]
 
-  func (t Tree[T]) Intersections(item T) []T
-
-  func (t Tree[T]) Visit(start, stop T, visitFn func(item T) bool)
-  func (t Tree[T]) Fprint(w io.Writer) error
-  func (t Tree[T]) String() string
-  func (t Tree[T]) Min() (min T)
-  func (t Tree[T]) Max() (max T)
+func (t *Tree[T]) All() iter.Seq[T]
+func (t *Tree[T]) Backward() iter.Seq[T]
+func (t *Tree[T]) Size() int
+func (t *Tree[T]) Clone() *Tree[T]
+func (t *Tree[T]) Equal(o *Tree[T]) bool
+func (t *Tree[T]) Fprint(w io.Writer) error
+func (t *Tree[T]) String() string
 ```
+
+`Lookup` returns the last covering interval in sort order (lo ascending, hi
+descending). For nested intervals like IP prefixes this is the smallest
+covering interval, the longest prefix match. For overlapping intervals it is
+not necessarily the shortest one, see the documentation.
+
+## Migration from v0.10
+
+v0.11 is a redesign, the API is not compatible.
+
+| v0.10 | v0.11 |
+|---|---|
+| `NewTree(cmp, items...)` with a four-value `cmp` | `New(items...)`, items implement `Interval` |
+| `NewTreeConcurrent(jobs, cmp, items...)` | `New(items...)`, sorts and builds in O(n) |
+| `InsertImmutable`, `DeleteImmutable`, `UnionImmutable` | `InsertPersist`, `DeletePersist`, `UnionPersist` |
+| `Delete(item) bool` | `Delete(q)`, or `Modify` to get the old item |
+| `Find` | `Get` |
+| `CoverLCP` / `CoverSCP` | `Lookup` / `LookupOuter` |
+| `Covers` / `CoveredBy` (slices) | `Supersets` / `Subsets` (iterators) |
+| `Intersects` / `Intersections` | `Overlaps` / `Overlapping` |
+| `Precedes` / `PrecededBy` | `Before` / `After` |
+| `Visit`, `Min`, `Max` | `All`, `Backward` |
+| `Statistics`, `FprintBST` | removed |
+| – | `Modify`, `ModifyPersist`, `Size`, `Equal`, `FromSeq` |
+
+Behavior changes:
+
+- `Union` no longer changes its argument.
+- For equal intervals the last item wins everywhere, also in `New`.
+- `Insert` panics on invalid bounds, lo > hi.
+- The shape of a tree depends only on its content, not on the order of the
+  updates.
+
+## Implementation
+
+The intervals of a domain are kept in a treap, a randomized balanced binary
+search tree, sorted by lo ascending and hi descending and augmented with the
+largest hi of each subtree. The priorities are hashes of the bounds, so the
+shape depends only on the content. A node is 80 bytes plus the item.
+
+To learn about treaps, see the lectures by Pavel Mavrin, e.g.
+"[Treaps, implicit keys]", and the paper "[Fast Set Operations Using Treaps]"
+by Guy E. Blelloch and Margaret Reid-Miller.
+
+[Treaps, implicit keys]: https://youtu.be/svAHk-FAQgM
+[Fast Set Operations Using Treaps]: https://www.cs.cmu.edu/~scandal/papers/treaps-spaa98.pdf
 
 ## Benchmarks
 
-### Insert
+Random IP ranges, 75% IPv4 and 25% IPv6, 70% prefixes and 30% arbitrary
+ranges; queries for single addresses, half of them inside a stored range.
+Items are pointers. Compared with v0.10 on the same data, ns/op:
 
-The benchmark for `Insert()` shows the values for inserting an item into trees with increasing size.
+| | v0.10 | v0.11 | v0.10 | v0.11 |
+|---|---:|---:|---:|---:|
+| **size** | **10k** | **10k** | **1M** | **1M** |
+| Lookup | 1345 | 252 | 3782 | 1267 |
+| LookupOuter | 5108 | 221 | 13674 | 660 |
+| Overlaps | 1701 | 176 | 2878 | 556 |
+| Get | 594 | 186 | 1996 | 1079 |
+| Supersets, all | 9384 | 384 | 94883 | 7600 |
+| Insert | 2767 | 407 | 8625 | 1469 |
+| InsertPersist | 6357 | 2215 | 9621 | 3777 |
+| New, per item | 2195 | 348 | 6896 | 502 |
 
-The trees are randomly generated, as is the item to be inserted.
-
-```
-$ go test -benchmem -bench='Insert'
-goos: linux
-goarch: amd64
-pkg: github.com/gaissmai/interval
-cpu: Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz
-
-BenchmarkInsert/Into1-8               10415164           128 ns/op        64 B/op          1 allocs/op
-BenchmarkInsert/Into10-8               5160836           245 ns/op        64 B/op          1 allocs/op
-BenchmarkInsert/Into100-8              2707705           443 ns/op        64 B/op          1 allocs/op
-BenchmarkInsert/Into1_000-8            1694250           723 ns/op        64 B/op          1 allocs/op
-BenchmarkInsert/Into10_000-8           1204220           963 ns/op        64 B/op          1 allocs/op
-BenchmarkInsert/Into100_000-8           966566          1249 ns/op        64 B/op          1 allocs/op
-BenchmarkInsert/Into1_000_000-8         645523          1863 ns/op        64 B/op          1 allocs/op
-```
-
-### Delete
-
-```
-$ go test -benchmem -bench='Delete'
-goos: linux
-goarch: amd64
-pkg: github.com/gaissmai/interval
-cpu: Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz
-
-BenchmarkDelete/DeleteFrom10-8          7682869           156 ns/op        0 B/op          0 allocs/op
-BenchmarkDelete/DeleteFrom100-8        13009023            92 ns/op        0 B/op          0 allocs/op
-BenchmarkDelete/DeleteFrom1_000-8       1912417           627 ns/op        0 B/op          0 allocs/op
-BenchmarkDelete/DeleteFrom10_000-8      1362752           889 ns/op        0 B/op          0 allocs/op
-BenchmarkDelete/DeleteFrom100_000-8      893157          1334 ns/op        0 B/op          0 allocs/op
-BenchmarkDelete/DeleteFrom1_000_000-8    647199          1828 ns/op        0 B/op          0 allocs/op
-```
-
-### Lookups
-
-The benchmark for `CoverLCP()` (also known as longest-prefix-match when the interval is an IP-CIDR prefix) is very
-promising, as it is a generalized algorithm that is not specifically optimized only for IP address lookup:
-
-```
-$ go test -benchmem -bench='CoverLCP'
-goos: linux
-goarch: amd64
-pkg: github.com/gaissmai/interval
-cpu: Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz
-
-BenchmarkCoverLCP/In100-8            4833073       239 ns/op        0 B/op    0 allocs/op
-BenchmarkCoverLCP/In1_000-8          3714054       323 ns/op        0 B/op    0 allocs/op
-BenchmarkCoverLCP/In10_000-8         1897353       630 ns/op        0 B/op    0 allocs/op
-BenchmarkCoverLCP/In100_000-8        1533745       782 ns/op        0 B/op    0 allocs/op
-BenchmarkCoverLCP/In1_000_000-8      1732171       693 ns/op        0 B/op    0 allocs/op
-```
-
-... and for `Intersects()`:
-
-
-```
-$ go test -benchmem -bench='Intersects'
-goos: linux
-goarch: amd64
-pkg: github.com/gaissmai/interval
-cpu: Intel(R) Core(TM) i5-7500T CPU @ 2.70GHz
-
-BenchmarkIntersects/In1-4           58757540        19 ns/op        0 B/op    0 allocs/op
-BenchmarkIntersects/In10-4          27267051        40 ns/op        0 B/op    0 allocs/op
-BenchmarkIntersects/In100-4         17559418        60 ns/op        0 B/op    0 allocs/op
-BenchmarkIntersects/In1_000-4       10471032       120 ns/op        0 B/op    0 allocs/op
-BenchmarkIntersects/In10_000-4       6546705       175 ns/op        0 B/op    0 allocs/op
-BenchmarkIntersects/In100_000-4      7483621       191 ns/op        0 B/op    0 allocs/op
-BenchmarkIntersects/In1_000_000-4    8134428       149 ns/op        0 B/op    0 allocs/op
-```
-
-... or Find(), the exact match:
-
-```
-$ go test -benchmem -bench='Find'
-goos: linux
-goarch: amd64
-pkg: github.com/gaissmai/interval
-cpu: Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz
-
-BenchmarkFind/In100-8               17299449        63 ns/op      0 B/op    0 allocs/op
-BenchmarkFind/In1_000-8             17327350        69 ns/op      0 B/op    0 allocs/op
-BenchmarkFind/In10_000-8            12858908        90 ns/op      0 B/op    0 allocs/op
-BenchmarkFind/In100_000-8            4696676       256 ns/op      0 B/op    0 allocs/op
-BenchmarkFind/In1_000_000-8          7131028       163 ns/op      0 B/op    0 allocs/op
-```
-
-With all other methods, the treap is split before the search, which allocates memory
-but minimises the search space.
+The lookups and `Overlaps` don't allocate, the iterators allocate three
+small objects per call. Measured with Go 1.27 on a 2-core Intel Xeon VM at
+2.1 GHz; run `go test -bench .` for your machine.

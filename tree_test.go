@@ -1,0 +1,325 @@
+package interval
+
+import (
+	"math/rand/v2"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func mustPanic(t *testing.T, name, want string, fn func()) {
+	t.Helper()
+	defer func() {
+		t.Helper()
+		r := recover()
+		if r == nil {
+			t.Fatalf("%s: no panic", name)
+		}
+		if s, _ := r.(string); !strings.Contains(s, want) {
+			t.Fatalf("%s: panic %q, want %q", name, r, want)
+		}
+	}()
+	fn()
+}
+
+func TestZeroValueAndNil(t *testing.T) {
+	t.Parallel()
+	var tree Tree[ival]
+	q := mk(0, 1, 2)
+
+	if tree.Size() != 0 || tree.String() != "" || tree.Overlaps(q) {
+		t.Fatal("zero tree not empty")
+	}
+	if _, ok := tree.Lookup(q); ok {
+		t.Fatal("Lookup on zero tree")
+	}
+	tree.Delete(q) // no panic
+	tree.Insert(q)
+	if tree.Size() != 1 {
+		t.Fatal("Insert on zero tree")
+	}
+
+	// read methods and persistent updates accept a nil tree
+	var nilTree *Tree[ival]
+	if nilTree.Size() != 0 || len(collect(nilTree.All())) != 0 || len(collect(nilTree.Backward())) != 0 {
+		t.Fatal("nil tree not empty")
+	}
+	if _, ok := nilTree.Get(q); ok {
+		t.Fatal("Get on nil tree")
+	}
+	if pt := nilTree.InsertPersist(q); pt.Size() != 1 {
+		t.Fatal("InsertPersist on nil tree")
+	}
+	if nilTree.Clone().Size() != 0 || !nilTree.Equal(new(Tree[ival])) {
+		t.Fatal("Clone/Equal on nil tree")
+	}
+}
+
+func TestReplaceAndNewLastWins(t *testing.T) {
+	t.Parallel()
+	a, b := mk(0, 1, 5), mk(0, 1, 5)
+	a.val, b.val = 1, 2
+
+	tree := New(a, mk(1, 1, 5), b)
+	if tree.Size() != 2 {
+		t.Fatalf("Size %d, want 2", tree.Size())
+	}
+	if got, _ := tree.Get(mk(0, 1, 5)); got.val != 2 {
+		t.Fatalf("New: got %v, want the last duplicate", got)
+	}
+
+	if !FromSeq(slices.Values([]ival{a, mk(1, 1, 5), b})).Equal(tree) {
+		t.Fatal("FromSeq differs from New")
+	}
+
+	tree.Insert(a)
+	if got, _ := tree.Get(mk(0, 1, 5)); got.val != 1 || tree.Size() != 2 {
+		t.Fatalf("Insert: got %v, size %d", got, tree.Size())
+	}
+}
+
+func TestInvalid(t *testing.T) {
+	t.Parallel()
+	bad := mk(0, 5, 1)
+	tree := New(mk(0, 0, 10))
+
+	mustPanic(t, "Insert", "invalid bounds", func() { tree.Insert(bad) })
+	mustPanic(t, "InsertPersist", "invalid bounds", func() { tree.InsertPersist(bad) })
+	mustPanic(t, "New", "invalid bounds", func() { New(bad) })
+
+	// queries with invalid bounds find nothing
+	if _, ok := tree.Lookup(bad); ok {
+		t.Fatal("Lookup with invalid bounds")
+	}
+	if _, ok := tree.LookupOuter(bad); ok {
+		t.Fatal("LookupOuter with invalid bounds")
+	}
+	if tree.Overlaps(bad) {
+		t.Fatal("Overlaps with invalid bounds")
+	}
+	for name, seq := range map[string]func(func(ival) bool){
+		"Supersets":   tree.Supersets(bad),
+		"Subsets":     tree.Subsets(bad),
+		"Overlapping": tree.Overlapping(bad),
+		"Before":      tree.Before(bad),
+		"After":       tree.After(bad),
+	} {
+		if len(collect(seq)) != 0 {
+			t.Fatalf("%s with invalid bounds", name)
+		}
+	}
+}
+
+func TestCopyCheck(t *testing.T) {
+	t.Parallel()
+	tree := new(Tree[ival])
+	tree.Insert(mk(0, 1, 2))
+
+	cp := reflectCopy(tree)
+	if cp.Size() != 1 {
+		t.Fatal("reading a copy")
+	}
+	_ = cp.InsertPersist(mk(0, 3, 4)) // persistent updates of a copy are fine
+	mustPanic(t, "Insert on copy", "copied by value", func() { cp.Insert(mk(0, 5, 6)) })
+	mustPanic(t, "Delete on copy", "copied by value", func() { cp.Delete(mk(0, 1, 2)) })
+	tree.Insert(mk(0, 5, 6)) // the original stays usable
+}
+
+func TestModifyRules(t *testing.T) {
+	t.Parallel()
+	q := mk(0, 1, 2)
+	tree := New(q)
+
+	mustPanic(t, "update in callback", "in a Modify callback", func() {
+		tree.Modify(q, func(old ival, _ bool) (ival, Op) {
+			tree.Insert(mk(0, 3, 4))
+			return old, OpKeep
+		})
+	})
+	// the flag is reset after the panic
+	tree.Insert(mk(0, 3, 4))
+
+	// reads in the callback are allowed
+	tree.Modify(q, func(old ival, _ bool) (ival, Op) {
+		_, _ = tree.Get(q)
+		return old, OpKeep
+	})
+
+	other := func(ival, bool) (ival, Op) { return mk(0, 1, 3), OpStore }
+	mustPanic(t, "Modify other bounds", "other bounds", func() { tree.Modify(q, other) })
+	mustPanic(t, "ModifyPersist other bounds", "other bounds", func() { tree.ModifyPersist(q, other) })
+
+	bad := func(old ival, _ bool) (ival, Op) { return old, Op(7) }
+	mustPanic(t, "Modify invalid Op", "invalid Op(7)", func() { tree.Modify(q, bad) })
+	mustPanic(t, "ModifyPersist invalid Op", "invalid Op(7)", func() { tree.ModifyPersist(q, bad) })
+
+	for op, want := range map[Op]string{OpKeep: "OpKeep", OpStore: "OpStore", OpDelete: "OpDelete"} {
+		if op.String() != want {
+			t.Fatalf("String: %q", op.String())
+		}
+	}
+}
+
+func TestUnionSelfAndShared(t *testing.T) {
+	t.Parallel()
+	g := gen{r: rand.New(rand.NewPCG(1, 2)), width: 100, doms: 2}
+	tree, m := randomTree(g, 200)
+
+	tree.Union(tree) // no-op
+	checkTree(t, tree, m)
+
+	// UnionPersist with a version that shares nodes
+	pt := tree.InsertPersist(mk(0, 500, 600))
+	u := tree.UnionPersist(pt)
+	m2 := m.clone()
+	m2.insert(mk(0, 500, 600))
+	checkTree(t, u, m2)
+	checkTree(t, tree, m)
+
+	if tree.UnionPersist(new(Tree[ival])) != tree {
+		t.Fatal("UnionPersist with empty tree must return the receiver")
+	}
+}
+
+func TestDeletePersistMissing(t *testing.T) {
+	t.Parallel()
+	tree := New(mk(0, 1, 2))
+	if tree.DeletePersist(mk(0, 1, 3)) != tree || tree.DeletePersist(mk(7, 1, 2)) != tree {
+		t.Fatal("DeletePersist of a missing interval must return the receiver")
+	}
+}
+
+func TestShapeIsCanonical(t *testing.T) {
+	t.Parallel()
+	g := gen{r: rand.New(rand.NewPCG(3, 4)), width: 1000, doms: 2}
+	_, m := randomTree(g, 500)
+
+	a := New(m...)
+	b := new(Tree[ival])
+	for _, i := range rand.Perm(len(m)) {
+		b.Insert(m[i])
+	}
+	if !a.Equal(b) {
+		t.Fatal("same set, different shape")
+	}
+
+	b.Delete(m[0])
+	if a.Equal(b) {
+		t.Fatal("Equal after Delete")
+	}
+	changed := m[1]
+	changed.val++
+	c := New(m...)
+	c.Insert(changed)
+	if a.Equal(c) {
+		t.Fatal("Equal with a changed item")
+	}
+}
+
+// cloner has a Clone and an Equal method.
+type cloner struct {
+	ival
+	data *[]int
+}
+
+func (c cloner) Clone() cloner {
+	d := slices.Clone(*c.data)
+	return cloner{c.ival, &d}
+}
+
+func (c cloner) Equal(o cloner) bool { return c.ival == o.ival && slices.Equal(*c.data, *o.data) }
+
+func TestCloneAndEqualMethods(t *testing.T) {
+	t.Parallel()
+	tree := New(cloner{mk(0, 1, 2), &[]int{1}})
+	c := tree.Clone()
+	if !c.Equal(tree) {
+		t.Fatal("clone not equal")
+	}
+
+	got, _ := tree.Get(mk(0, 1, 2))
+	(*got.data)[0] = 99 // the clone has its own data
+	if c.Equal(tree) {
+		t.Fatal("Clone did not use the Clone method")
+	}
+
+	// a clone shares no nodes: in place updates are allowed again
+	c.Insert(cloner{mk(0, 3, 4), &[]int{}})
+	if tree.Size() != 1 {
+		t.Fatal("Insert into clone changed the original")
+	}
+}
+
+func TestIteratorsStopEarly(t *testing.T) {
+	t.Parallel()
+	var items []ival
+	for i := range uint64(50) {
+		items = append(items, mk(uint8(i%2), i, i+10), mk(uint8(i%2), 0, 100))
+	}
+	tree := New(items...)
+	q := mk(0, 20, 25)
+
+	for name, seq := range map[string]func(func(ival) bool){
+		"All":         tree.All(),
+		"Backward":    tree.Backward(),
+		"Supersets":   tree.Supersets(q),
+		"Subsets":     tree.Subsets(mk(0, 0, 100)),
+		"Overlapping": tree.Overlapping(q),
+		"Before":      tree.Before(q),
+		"After":       tree.After(mk(0, 0, 1)),
+	} {
+		n := 0
+		for range seq {
+			n++
+			if n == 2 {
+				break
+			}
+		}
+		if n != 2 {
+			t.Fatalf("%s: got %d items before break", name, n)
+		}
+	}
+
+	all := collect(tree.All())
+	back := collect(tree.Backward())
+	slices.Reverse(back)
+	if !slices.Equal(all, back) {
+		t.Fatal("Backward is not All reversed")
+	}
+}
+
+func TestFprint(t *testing.T) {
+	t.Parallel()
+	tree := New(
+		mk(0, 0, 6), mk(0, 0, 5), mk(0, 1, 8), mk(0, 1, 7), mk(0, 1, 5), mk(0, 1, 4),
+		mk(0, 2, 8), mk(0, 2, 7), mk(0, 4, 8), mk(0, 6, 7), mk(0, 7, 9),
+		mk(1, 0, 100), mk(1, 10, 20),
+	)
+	want := `▼
+├─ 0:0-6
+│  └─ 0:0-5
+├─ 0:1-8
+│  ├─ 0:1-7
+│  │  └─ 0:1-5
+│  │     └─ 0:1-4
+│  └─ 0:2-8
+│     ├─ 0:2-7
+│     └─ 0:4-8
+│        └─ 0:6-7
+├─ 0:7-9
+└─ 1:0-100
+   └─ 1:10-20
+`
+	if got := tree.String(); got != want {
+		t.Fatalf("Fprint:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+// reflectCopy copies *src by value, like a plain assignment; go vet's
+// copylocks check would report a plain copy.
+func reflectCopy[S any](src *S) *S {
+	dst := new(S)
+	reflect.ValueOf(dst).Elem().Set(reflect.ValueOf(src).Elem())
+	return dst
+}

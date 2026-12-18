@@ -1,369 +1,263 @@
 package interval_test
 
 import (
-	"math/rand"
+	"encoding/binary"
+	"fmt"
+	"math/rand/v2"
+	"net/netip"
 	"testing"
 
 	"github.com/gaissmai/interval"
 )
 
-var intMap = map[int]string{
-	1:         "1",
-	10:        "10",
-	100:       "100",
-	1_000:     "1_000",
-	10_000:    "10_000",
-	100_000:   "100_000",
-	1_000_000: "1_000_000",
+// Benchmark data: 75% IPv4, 25% IPv6; 70% CIDR prefixes, 30% arbitrary
+// ranges within a prefix. Queries are single addresses, half of them
+// inside a stored range.
+
+var benchSizes = []int{1_000, 10_000, 100_000, 1_000_000}
+
+func u128ToAddr(k interval.Uint128, v4 bool) netip.Addr {
+	if v4 {
+		var b [4]byte
+		binary.BigEndian.PutUint32(b[:], uint32(k.Lo))
+		return netip.AddrFrom4(b)
+	}
+	var b [16]byte
+	binary.BigEndian.PutUint64(b[:8], k.Hi)
+	binary.BigEndian.PutUint64(b[8:], k.Lo)
+	return netip.AddrFrom16(b)
 }
 
-func BenchmarkInsertImmutable(b *testing.B) {
-	for n := 1; n <= 1_000_000; n *= 10 {
-		tree := interval.NewTree(cmpUintInterval, genUintIvals(n)...)
+func u128Less(a, b interval.Uint128) bool { return a.Hi < b.Hi || (a.Hi == b.Hi && a.Lo < b.Lo) }
 
-		probe := genUintIvals(1)[0]
-		name := "Into" + intMap[n]
+// randIn returns a random value in [lo, hi].
+func randIn(r *rand.Rand, lo, hi interval.Uint128) interval.Uint128 {
+	if lo.Hi == hi.Hi {
+		span := hi.Lo - lo.Lo + 1
+		if span == 0 {
+			return interval.Uint128{Hi: lo.Hi, Lo: r.Uint64()}
+		}
+		return interval.Uint128{Hi: lo.Hi, Lo: lo.Lo + r.Uint64N(span)}
+	}
+	k := interval.Uint128{Hi: lo.Hi + r.Uint64N(hi.Hi-lo.Hi+1), Lo: r.Uint64()}
+	if k.Hi == lo.Hi && k.Lo < lo.Lo {
+		k.Lo = lo.Lo
+	}
+	if k.Hi == hi.Hi && k.Lo > hi.Lo {
+		k.Lo = hi.Lo
+	}
+	return k
+}
 
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.InsertImmutable(probe)
+func genRanges(r *rand.Rand, n int) []ipRange {
+	out := make([]ipRange, n)
+	for i := range out {
+		v4 := r.IntN(4) != 0
+		var k, m interval.Uint128 // address, host mask
+		if v4 {
+			host := 32 - (8 + r.IntN(25)) // /8 ... /32
+			k.Lo = uint64(r.Uint32())
+			if host > 0 {
+				m.Lo = (uint64(1) << host) - 1
 			}
+		} else {
+			host := 128 - (16 + r.IntN(49)) // /16 ... /64
+			k = interval.Uint128{Hi: r.Uint64(), Lo: r.Uint64()}
+			m.Lo = ^uint64(0)
+			if host > 64 {
+				m.Hi = (uint64(1) << (host - 64)) - 1
+			}
+		}
+		lo := interval.Uint128{Hi: k.Hi &^ m.Hi, Lo: k.Lo &^ m.Lo}
+		hi := interval.Uint128{Hi: lo.Hi | m.Hi, Lo: lo.Lo | m.Lo}
+		if r.IntN(10) < 3 {
+			a, b := randIn(r, lo, hi), randIn(r, lo, hi)
+			if u128Less(b, a) {
+				a, b = b, a
+			}
+			lo, hi = a, b
+		}
+		out[i] = ipRange{first: u128ToAddr(lo, v4), last: u128ToAddr(hi, v4)}
+	}
+	return out
+}
+
+func genQueries(r *rand.Rand, rs []ipRange, n int) []ipRange {
+	out := make([]ipRange, n)
+	for i := range out {
+		var a netip.Addr
+		switch {
+		case r.IntN(2) == 0:
+			x := rs[r.IntN(len(rs))]
+			_, lo, hi := x.Bounds()
+			a = u128ToAddr(randIn(r, lo, hi), x.first.Is4())
+		case r.IntN(4) != 0:
+			a = u128ToAddr(interval.Uint128{Lo: uint64(r.Uint32())}, true)
+		default:
+			a = u128ToAddr(interval.Uint128{Hi: r.Uint64(), Lo: r.Uint64()}, false)
+		}
+		out[i] = ipRange{first: a, last: a}
+	}
+	return out
+}
+
+type fixture struct {
+	rules   []*Rule
+	queries []ipRange
+	tree    *interval.Tree[*Rule]
+}
+
+var fixtures = map[int]*fixture{}
+
+func getFixture(n int) *fixture {
+	if f, ok := fixtures[n]; ok {
+		return f
+	}
+	r := rand.New(rand.NewPCG(uint64(n), 7))
+	rs := genRanges(r, n)
+	f := &fixture{queries: genQueries(r, rs, 1<<16)}
+	for _, x := range rs {
+		f.rules = append(f.rules, &Rule{ipRange: x})
+	}
+	f.tree = interval.New(f.rules...)
+	fixtures[n] = f
+	return f
+}
+
+var (
+	sinkRule *Rule
+	sinkBool bool
+	sinkTree *interval.Tree[*Rule]
+)
+
+func BenchmarkNew(b *testing.B) {
+	for _, n := range benchSizes {
+		f := getFixture(n)
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				sinkTree = interval.New(f.rules...)
+			}
+			b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(b.N*n), "ns/item")
 		})
 	}
 }
 
 func BenchmarkInsert(b *testing.B) {
-	for n := 1; n <= 1_000_000; n *= 10 {
-		tree := interval.NewTree(cmpUintInterval, genUintIvals(n)...)
-		probe := genUintIvals(1)[0]
-		name := "Into" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				tree.Insert(probe)
+	for _, n := range benchSizes {
+		f := getFixture(n)
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			b.ReportAllocs()
+			tree := f.tree.Clone()
+			i := 0
+			for b.Loop() {
+				tree.Insert(f.rules[i%n]) // replace: tree size stays n
+				i++
 			}
 		})
 	}
 }
 
-func BenchmarkDeleteImmutable(b *testing.B) {
-	for n := 1; n <= 1_000_000; n *= 10 {
-		ivals := genUintIvals(n)
-		probe := ivals[rand.Intn(len(ivals))]
-
-		tree := interval.NewTree(cmpUintInterval, ivals...)
-		name := "DeleteFrom" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_, _ = tree.DeleteImmutable(probe)
+func BenchmarkInsertPersist(b *testing.B) {
+	for _, n := range benchSizes {
+		f := getFixture(n)
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			b.ReportAllocs()
+			r := rand.New(rand.NewPCG(1, 2))
+			extra := genRanges(r, 1<<12)
+			i := 0
+			for b.Loop() {
+				sinkTree = f.tree.InsertPersist(&Rule{ipRange: extra[i&(1<<12-1)]})
+				i++
 			}
 		})
 	}
 }
 
-func BenchmarkDelete(b *testing.B) {
-	for n := 1; n <= 1_000_000; n *= 10 {
-		ivals := genUintIvals(n)
-		probe := ivals[rand.Intn(len(ivals))]
-
-		tree := interval.NewTree(cmpUintInterval, genUintIvals(n)...)
-		name := "DeleteFrom" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.Delete(probe)
+func BenchmarkDeleteInsert(b *testing.B) {
+	for _, n := range benchSizes {
+		f := getFixture(n)
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			b.ReportAllocs()
+			tree := f.tree.Clone()
+			i := 0
+			for b.Loop() {
+				rule := f.rules[i%n]
+				tree.Delete(rule)
+				tree.Insert(rule)
+				i++
 			}
 		})
 	}
 }
 
-func BenchmarkClone(b *testing.B) {
-	for n := 10; n <= 10_000; n *= 10 {
-		tree := interval.NewTree(cmpUintInterval, genUintIvals(n)...)
-		name := intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.Clone()
+func BenchmarkLookup(b *testing.B) {
+	for _, n := range benchSizes {
+		f := getFixture(n)
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			b.ReportAllocs()
+			i := 0
+			for b.Loop() {
+				sinkRule, sinkBool = f.tree.Lookup(f.queries[i&0xffff])
+				i++
 			}
 		})
 	}
 }
 
-func BenchmarkUnionImmutable(b *testing.B) {
-	this100_000 := interval.NewTree(cmpUintInterval, genUintIvals(100_000)...)
-	for n := 10; n <= 100_000; n *= 10 {
-		tree := interval.NewTree(cmpUintInterval, genUintIvals(n)...)
-		name := "size100_000with" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = this100_000.UnionImmutable(tree, false)
+func BenchmarkLookupOuter(b *testing.B) {
+	for _, n := range benchSizes {
+		f := getFixture(n)
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			b.ReportAllocs()
+			i := 0
+			for b.Loop() {
+				sinkRule, sinkBool = f.tree.LookupOuter(f.queries[i&0xffff])
+				i++
 			}
 		})
 	}
 }
 
-func BenchmarkUnion(b *testing.B) {
-	for n := 10; n <= 100_000; n *= 10 {
-		this100_000 := interval.NewTree(cmpUintInterval, genUintIvals(100_000)...)
-		tree := interval.NewTree(cmpUintInterval, genUintIvals(n)...)
-		name := "size100_000with" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				this100_000.Union(tree, false)
+func BenchmarkGet(b *testing.B) {
+	for _, n := range benchSizes {
+		f := getFixture(n)
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			b.ReportAllocs()
+			i := 0
+			for b.Loop() {
+				sinkRule, sinkBool = f.tree.Get(f.rules[i%n])
+				i++
 			}
 		})
 	}
 }
 
-func BenchmarkIntersects(b *testing.B) {
-	for n := 1; n <= 1_000_000; n *= 10 {
-		ivals := genUintIvals(n)
-		tree := interval.NewTree(cmpUintInterval, ivals...)
-		probe := ivals[rand.Intn(len(ivals))]
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.Intersects(probe)
+func BenchmarkOverlaps(b *testing.B) {
+	for _, n := range benchSizes {
+		f := getFixture(n)
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			b.ReportAllocs()
+			i := 0
+			for b.Loop() {
+				sinkBool = f.tree.Overlaps(f.queries[i&0xffff])
+				i++
 			}
 		})
 	}
 }
 
-func BenchmarkIntersects2(b *testing.B) {
-	for n := 1; n <= 1_000_000; n *= 10 {
-		ivals := genUintIvals(n)
-		tree := interval.NewTree(cmpUintInterval, ivals...)
-		probe := gen2UintIvals(1)[0]
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.Intersects(probe)
-			}
-		})
-	}
-}
-
-func BenchmarkFind(b *testing.B) {
-	for n := 1; n <= 1_000_000; n *= 10 {
-		ivals := genUintIvals(n)
-		tree := interval.NewTree(cmpUintInterval, ivals...)
-		probe := ivals[rand.Intn(len(ivals))]
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_, _ = tree.Find(probe)
-			}
-		})
-	}
-}
-
-func BenchmarkCoverLCP(b *testing.B) {
-	for n := 100; n <= 1_000_000; n *= 10 {
-		tree := interval.NewTree(cmpUintInterval, genUintIvals(n)...)
-		probe := genUintIvals(1)[0]
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_, _ = tree.CoverLCP(probe)
-			}
-		})
-	}
-}
-
-func BenchmarkCoverLCP2(b *testing.B) {
-	for n := 100; n <= 1_000_000; n *= 10 {
-		tree := interval.NewTree(cmpUintInterval, gen2UintIvals(n)...)
-		probe := genUintIvals(1)[0]
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_, _ = tree.CoverLCP(probe)
-			}
-		})
-	}
-}
-
-func BenchmarkCoverSCP(b *testing.B) {
-	for n := 100; n <= 1_000_000; n *= 10 {
-		tree := interval.NewTree(cmpUintInterval, genUintIvals(n)...)
-		probe := genUintIvals(1)[0]
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_, _ = tree.CoverSCP(probe)
-			}
-		})
-	}
-}
-
-func BenchmarkCoverSCP2(b *testing.B) {
-	for n := 100; n <= 1_000_000; n *= 10 {
-		tree := interval.NewTree(cmpUintInterval, gen2UintIvals(n)...)
-		probe := genUintIvals(1)[0]
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_, _ = tree.CoverSCP(probe)
-			}
-		})
-	}
-}
-
-func BenchmarkCoveredBy(b *testing.B) {
-	for n := 100; n <= 100_000; n *= 10 {
-		tree := interval.NewTree(cmpUintInterval, genUintIvals(n)...)
-		probe := genUintIvals(1)[0]
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.CoveredBy(probe)
-			}
-		})
-	}
-}
-
-func BenchmarkCovers(b *testing.B) {
-	for n := 100; n <= 1_000_000; n *= 10 {
-		tree := interval.NewTree(cmpUintInterval, genUintIvals(n)...)
-		probe := genUintIvals(1)[0]
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.Covers(probe)
-			}
-		})
-	}
-}
-
-func BenchmarkCovers2(b *testing.B) {
-	for n := 100; n <= 1_000_000; n *= 10 {
-		tree := interval.NewTree(cmpUintInterval, gen2UintIvals(n)...)
-		probe := genUintIvals(1)[0]
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.Covers(probe)
-			}
-		})
-	}
-}
-
-func BenchmarkPrecededBy(b *testing.B) {
-	for m := 100; m <= 10_000; m *= 10 {
-		tree := interval.NewTree(cmpUintInterval, genUintIvals(m)...)
-		probe := genUintIvals(1)[0]
-		name := "In" + intMap[m]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.PrecededBy(probe)
-			}
-		})
-	}
-}
-
-func BenchmarkPrecedes(b *testing.B) {
-	for m := 100; m <= 10_000; m *= 10 {
-		tree := interval.NewTree(cmpUintInterval, genUintIvals(m)...)
-		probe := genUintIvals(1)[0]
-		name := "In" + intMap[m]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.Precedes(probe)
-			}
-		})
-	}
-}
-
-func BenchmarkIntersections(b *testing.B) {
-	for n := 100; n <= 100_000; n *= 10 {
-		tree := interval.NewTree(cmpUintInterval, genUintIvals(n)...)
-		probe := genUintIvals(1)[0]
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.Intersections(probe)
-			}
-		})
-	}
-}
-
-func BenchmarkIntersections2(b *testing.B) {
-	for n := 100; n <= 100_000; n *= 10 {
-		tree := interval.NewTree(cmpUintInterval, gen2UintIvals(n)...)
-		probe := genUintIvals(1)[0]
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.Intersections(probe)
-			}
-		})
-	}
-}
-
-func BenchmarkMin(b *testing.B) {
-	for n := 100; n <= 1_000_000; n *= 10 {
-		ivals := genUintIvals(n)
-		tree := interval.NewTree(cmpUintInterval, ivals...)
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.Min()
-			}
-		})
-	}
-}
-
-func BenchmarkMax(b *testing.B) {
-	for n := 100; n <= 1_000_000; n *= 10 {
-		ivals := genUintIvals(n)
-		tree := interval.NewTree(cmpUintInterval, ivals...)
-		name := "In" + intMap[n]
-
-		b.Run(name, func(b *testing.B) {
-			b.ResetTimer()
-			for n := 0; n < b.N; n++ {
-				_ = tree.Max()
+func BenchmarkSupersets(b *testing.B) {
+	for _, n := range benchSizes {
+		f := getFixture(n)
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			b.ReportAllocs()
+			i := 0
+			for b.Loop() {
+				for r := range f.tree.Supersets(f.queries[i&0xffff]) {
+					sinkRule = r
+				}
+				i++
 			}
 		})
 	}
