@@ -1,6 +1,7 @@
 package interval
 
 import (
+	"errors"
 	"math/rand/v2"
 	"reflect"
 	"slices"
@@ -309,9 +310,10 @@ func TestFprint(t *testing.T) {
 	tree := New(
 		mk(0, 0, 6), mk(0, 0, 5), mk(0, 1, 8), mk(0, 1, 7), mk(0, 1, 5), mk(0, 1, 4),
 		mk(0, 2, 8), mk(0, 2, 7), mk(0, 4, 8), mk(0, 6, 7), mk(0, 7, 9),
-		mk(1, 0, 100), mk(1, 10, 20),
+		mk(2, 0, 100), mk(2, 10, 20),
+		mk(3, 1, 1),
 	)
-	want := `▼
+	want := `domain 0 (11 intervals)
 ├─ 0:0-6
 │  └─ 0:0-5
 ├─ 0:1-8
@@ -322,9 +324,66 @@ func TestFprint(t *testing.T) {
 │     ├─ 0:2-7
 │     └─ 0:4-8
 │        └─ 0:6-7
-├─ 0:7-9
-└─ 1:0-100
-   └─ 1:10-20
+└─ 0:7-9
+
+domain 2 (2 intervals)
+└─ 2:0-100
+   └─ 2:10-20
+
+domain 3 (1 interval)
+└─ 3:1-1
+`
+	if got := tree.String(); got != want {
+		t.Fatalf("Fprint:\n%s\nwant:\n%s", got, want)
+	}
+
+	if new(Tree[ival]).String() != "" || (*Tree[ival])(nil).String() != "" {
+		t.Fatal("empty tree must print nothing")
+	}
+	if err := tree.Fprint(nil); err == nil {
+		t.Fatal("Fprint to nil writer: no error")
+	}
+}
+
+// failWriter fails after n writes.
+type failWriter struct{ n int }
+
+func (f *failWriter) Write(p []byte) (int, error) {
+	if f.n == 0 {
+		return 0, errors.New("write failed")
+	}
+	f.n--
+	return len(p), nil
+}
+
+func TestFprintWriteError(t *testing.T) {
+	t.Parallel()
+	tree := New(mk(0, 1, 2), mk(1, 1, 2))
+	for n := range 4 {
+		err := tree.Fprint(&failWriter{n: n})
+		if (n < 4) != (err != nil) {
+			t.Fatalf("after %d writes: err %v", n, err)
+		}
+	}
+	if err := tree.Fprint(&failWriter{n: 4}); err != nil {
+		t.Fatalf("Fprint: %v", err)
+	}
+}
+
+// strItem prints as its string, to test the escaping.
+type strItem struct {
+	ival
+	s string
+}
+
+func (s strItem) String() string { return s.s }
+
+func TestFprintEscapes(t *testing.T) {
+	t.Parallel()
+	tree := New(strItem{mk(0, 1, 2), "a\nb\x1b[31m"}, strItem{mk(0, 3, 4), "größer"})
+	want := `domain 0 (2 intervals)
+├─ a\nb\x1b[31m
+└─ größer
 `
 	if got := tree.String(); got != want {
 		t.Fatalf("Fprint:\n%s\nwant:\n%s", got, want)
