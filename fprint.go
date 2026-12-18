@@ -33,11 +33,11 @@ func (t *Tree[T]) String() string {
 // Example, IP ranges, IPv4 in domain 0 and IPv6 in domain 1:
 //
 //	domain 0 (5 intervals)
-//	├─ 0.0.0.0/0
-//	│  └─ 10.0.0.0/8
-//	│     ├─ 10.0.0.3-10.0.0.17
-//	│     └─ 10.0.1.0/24
-//	└─ 127.0.0.1
+//	└─ 0.0.0.0/0
+//	   ├─ 10.0.0.0/8
+//	   │  ├─ 10.0.0.3-10.0.0.17
+//	   │  └─ 10.0.1.0/24
+//	   └─ 127.0.0.1
 //
 //	domain 1 (2 intervals)
 //	└─ ::/0
@@ -198,7 +198,9 @@ func fprintTree[T any](w io.Writer, lines []treeLine[T]) {
 		}
 		padEnd = append(padEnd, len(pad))
 	}
-	_, _ = w.Write(buf)
+	if len(buf) > 0 {
+		_, _ = w.Write(buf)
+	}
 }
 
 // walk calls fn for all nodes of the treap in sort order.
