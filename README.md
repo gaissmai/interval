@@ -158,18 +158,26 @@ v0.11 is a redesign, the API is not compatible.
 
 | v0.10 | v0.11 |
 |---|---|
-| `NewTree(cmp, items...)` with a four-value `cmp` | `New(items...)`, items implement `Interval` |
+| `NewTree(cmp, items...)` with a four-value `cmp` | `New(items...)`, items implement `Interval`; the zero value is ready to use |
 | `NewTreeConcurrent(jobs, cmp, items...)` | `New(items...)`, sorts in O(n log n), then builds the treap in O(n) |
-| `InsertImmutable`, `DeleteImmutable`, `UnionImmutable` | `InsertPersist`, `DeletePersist`, `UnionPersist` |
+| `Insert(items ...T)` | `Insert(item T)`, one item; `New` or a `Txn` for many |
+| `InsertImmutable(items ...T)` | `InsertPersist(item T)`, one item; a `Txn` for many |
 | `Delete(item) bool` | `Delete(q)`, or `Modify` to get the old item |
+| `DeleteImmutable(item) (*Tree, bool)` | `DeletePersist(q) *Tree`, returns the receiver if q is missing |
+| `Union(other, overwrite)` | `Union(o)`, the items of o always win; o is not changed, see below |
+| `UnionImmutable(other, overwrite)` | `UnionPersist(o)`, the items of o always win |
 | `Find` | `Get` |
 | `CoverLCP` / `CoverSCP` | `Lookup` / `LookupOuter` |
 | `Covers` / `CoveredBy` (slices) | `Supersets` / `Subsets` (iterators) |
 | `Intersects` / `Intersections` | `Overlaps` / `Overlapping` |
 | `Precedes` / `PrecededBy` | `Before` / `After` |
-| `Visit`, `Min`, `Max` | `All`, `Backward` |
+| `Visit(start, stop, fn)` | no range variant: `All` or `Backward` with `break`, or `Subsets`, `Before`, `After` for ranges by bounds |
+| `Min` / `Max` | the first item of `All` / `Backward` |
+| `Clone` | `Clone`, uses a method `Clone() T` of the items if T has one |
+| `Fprint`, `String` | `Fprint`, `String`, new format: a header per domain with the count, no ▼ line |
 | `Statistics`, `FprintBST` | removed |
-| – | `Modify`, `ModifyPersist`, `Txn`, `Size`, `Equal`, `FromSeq` |
+| query methods with value receiver `Tree[T]` | all methods with pointer receiver `*Tree[T]` |
+| – | `Interval`, `Uint128`, `Op`; `Modify`, `ModifyPersist`, `Txn`, `Size`, `Equal`, `FromSeq` |
 
 Behavior changes:
 
