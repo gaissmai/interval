@@ -8,7 +8,7 @@ Versions before v0.11.0 are documented only in the git history.
 
 ## [Unreleased]
 
-## [v0.11.0] - unreleased
+## [v0.11.0] - 2026-12-19
 
 v0.11 is a redesign of the package for its main use case, IP ranges.
 The API is not compatible with v0.10, see the migration table in the
