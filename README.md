@@ -177,16 +177,18 @@ Behavior changes:
   no nodes with the receiver.
 - For equal intervals the last item wins everywhere, also in `New`.
 - `Insert` and `New` panic on invalid bounds, lo > hi.
-- The shape of a tree depends only on its content, not on the order of the
-  updates.
+- Within a process, the shape of a tree depends only on its content, not
+  on the order of the updates. Across processes the same intervals may
+  give other shapes: the hash seed is random per process.
 
 ## Implementation
 
 The intervals of a domain are kept in a treap, a randomized balanced binary
 search tree, sorted by lo ascending and hi descending and augmented with the
-largest hi of each subtree. The priorities are hashes of the bounds, so the
-shape depends only on the content. A node is 72 bytes plus the item, on a 64-bit architecture and subject
-to alignment; with a pointer as item it is 80 bytes.
+largest hi of each subtree. The priorities are hashes of the bounds with a
+random seed per process, so within a process the shape depends only on the
+content. A node is 72 bytes plus the item, on a 64-bit architecture and
+subject to alignment; with a pointer as item it is 80 bytes.
 
 To learn about treaps, see the lectures by Pavel Mavrin, e.g.
 "[Treaps, implicit keys]", and the paper "[Fast Set Operations Using Treaps]"
@@ -198,17 +200,21 @@ by Guy E. Blelloch and Margaret Reid-Miller.
 ## Benchmarks
 
 Random IP ranges, 75% IPv4 and 25% IPv6, 70% prefixes and 30% arbitrary
-ranges; queries for single addresses, half of them inside a stored range.
-Items are pointers. Median ns/op of six runs, Go 1.27 on an AMD EPYC 9275F:
+ranges. Lookup, LookupOuter, Overlaps and Supersets query single
+addresses, half of them inside a stored range; Get queries the stored
+ranges themselves, so every Get is an exact hit. Insert replaces stored
+ranges, the shape stays; Delete + Insert removes and inserts again, a
+real structural insert; InsertPersist inserts new ranges. Items are
+pointers. Median ns/op of six runs, Go 1.27 on an AMD EPYC 9275F:
 
 | | 1k | 10k | 100k | 1M | allocs/op |
 |---|---:|---:|---:|---:|---:|
-| Get | 39 | 89 | 167 | 494 | 0 |
+| Get, exact hit | 39 | 89 | 167 | 494 | 0 |
 | Lookup | 75 | 121 | 213 | 535 | 0 |
 | LookupOuter | 73 | 106 | 163 | 266 | 0 |
 | Overlaps | 63 | 86 | 120 | 194 | 0 |
 | Supersets, all | 147 | 219 | 616 | 3850 | 3 |
-| Insert | 165 | 234 | 366 | 712 | 1 |
+| Insert, replace | 165 | 234 | 366 | 712 | 1 |
 | Delete + Insert | 298 | 488 | 679 | 1393 | 1 |
 | InsertPersist | 847 | 1154 | 1705 | 2171 | 15–29 |
 | New, per item | 132 | 212 | 262 | 302 | 1 per item |

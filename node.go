@@ -6,8 +6,9 @@ import "hash/maphash"
 //
 // The treap is a binary search tree in the sort order of the intervals
 // (lo ascending, hi descending) and a max-heap in the priorities. The
-// priority is a hash of the bounds, so the shape of a treap depends only on
-// the set of intervals, not on the order of the updates.
+// priority is a hash of the bounds, so within a process the shape of a
+// treap depends only on the set of intervals, not on the order of the
+// updates; the seed of the hash is random per process.
 //
 // The augmentation maxHi, the largest hi in the subtree, lets the queries
 // skip subtrees that end before the query starts. count is the number of

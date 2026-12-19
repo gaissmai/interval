@@ -151,7 +151,10 @@ func BenchmarkInsert(b *testing.B) {
 			tree := f.tree.Clone()
 			i := 0
 			for b.Loop() {
-				tree.Insert(f.rules[i%n]) // replace: tree size stays n
+				// the rules are stored already: Insert replaces them,
+				// the tree size and shape stay; see BenchmarkDeleteInsert
+				// for a structural insert
+				tree.Insert(f.rules[i%n])
 				i++
 			}
 		})
