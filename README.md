@@ -154,7 +154,8 @@ not necessarily the shortest one, see the documentation.
 
 ## Migration from v0.10
 
-v0.11 is a redesign, the API is not compatible.
+v0.11 is a redesign, the API is not compatible. All changes are listed
+in the [CHANGELOG](CHANGELOG.md).
 
 | v0.10 | v0.11 |
 |---|---|
