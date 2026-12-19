@@ -164,6 +164,10 @@ func checkQueries(tb testing.TB, t *Tree[ival], m model, q ival) {
 	ovl := m.filter(q, func(it ival) bool { return overlap(it, q) })
 	bef := m.filter(q, func(it ival) bool { return less(it.hi, q.lo) })
 	aft := m.filter(q, func(it ival) bool { return less(q.hi, it.lo) })
+	if less(q.hi, q.lo) {
+		// a query with invalid bounds finds nothing
+		sup, sub, ovl, bef, aft = nil, nil, nil, nil, nil
+	}
 
 	check := func(name string, got, want []ival) {
 		tb.Helper()
