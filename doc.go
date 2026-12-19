@@ -61,7 +61,8 @@
 // The intervals of a domain are kept in a treap, a randomized balanced
 // binary search tree, sorted by lo ascending and hi descending, and
 // augmented with the largest hi of each subtree. The priorities are hashes
-// of the bounds, so the shape of a treap depends only on its content. The
+// of the bounds with a random seed per process, so within a process the
+// shape of a treap depends only on its content. The
 // augmented treap supports in place and persistent updates in O(log n)
 // expected time and queries that skip the subtrees that can't contribute.
 //

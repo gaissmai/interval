@@ -20,10 +20,12 @@ package interval
 //   - if the data ends inside an instruction, the program just ends there,
 //     without an error, and what was decoded so far is checked as usual.
 //
-// Because a single changed byte changes a single instruction, the
-// coverage feedback of the fuzzer can steer it to new cases. A fuzz
-// target that only takes the seed of a random generator can't be steered:
-// one flipped bit gives a completely different sequence.
+// A changed operand byte, e.g. a bound or a sub instruction, often changes
+// only one instruction; a changed header, length or count can shift the
+// decoding of everything after it. Either way, most mutations keep most of
+// the program, so the coverage feedback of the fuzzer can steer it to new
+// cases. A fuzz target that only takes the seed of a random generator can't
+// be steered: one flipped bit gives a completely different sequence.
 //
 // # Pools
 //
@@ -417,7 +419,7 @@ func fuzzOpsSeeds() [][]byte {
 		// invalid intervals in every instruction that takes one
 		fuzzSeed(raw, b(opsInsert), bad, b(opsDelete), bad, b(opsInsertPersist), bad,
 			b(opsDeletePersist), bad, b(opsModify), bad, b(0), b(opsModifyPersist), bad, b(1),
-			b(opsTxn), bad, b(0, txnInsert)),
+			b(opsTxn), bad, b(1, txnInsert), bad, b(txnModify)),
 		// a transaction with every sub instruction, 5%8+1 = 6 updates
 		fuzzSeed(raw, b(opsInsert), a, b(opsTxn), c, b(5, txnInsert), d, b(txnDelete),
 			a, b(txnModify|0<<2), c, b(txnModify|1<<2), d, b(txnModify|2<<2), huge, b(txnUnion)),
@@ -750,9 +752,14 @@ func fuzzTreeQueries(t *testing.T, data []byte, hit func(branch string)) {
 
 	var items []ival
 	m := model{}
+	allItems := true // all declared intervals were decoded
 	for i := range int(cnt % 33) {
 		it, ok := in.ival()
 		if !ok {
+			// the data ended before all declared intervals: check what
+			// was decoded, but the input is not complete
+			hit("partial")
+			allItems = false
 			break
 		}
 		if less(it.hi, it.lo) {
@@ -769,6 +776,10 @@ func fuzzTreeQueries(t *testing.T, data []byte, hit func(branch string)) {
 		t.Fatalf("Fprint:\n%s\nwant:\n%s", got, want)
 	}
 
+	if !allItems {
+		return
+	}
+
 	tx := tree.Txn()
 	for queries := 0; ; queries++ {
 		if queries == fuzzMaxQueries {
@@ -781,9 +792,12 @@ func fuzzTreeQueries(t *testing.T, data []byte, hit func(branch string)) {
 		start := in.pos
 		q, ok := in.ival()
 		if !ok {
-			// complete only at a query border, not inside a query
+			// complete only at a query border; a query cut off after its
+			// flags or its first bound is a partial record
 			if in.pos == start {
 				hit("complete")
+			} else {
+				hit("partial")
 			}
 			break
 		}
@@ -865,7 +879,7 @@ func TestFuzzOpsSeeds(t *testing.T) {
 		"Insert", "Delete", "InsertPersist", "DeletePersist", "Txn", "Clone",
 		"Union", "UnionPersist", "New",
 		"Txn Insert", "Txn Delete", "Txn Union",
-		"Modify invalid", "ModifyPersist invalid",
+		"Modify invalid", "ModifyPersist invalid", "Txn Modify invalid",
 	}
 	for op := range 3 {
 		want = append(want,
@@ -922,18 +936,23 @@ func TestFuzzCap(t *testing.T) {
 		run      func(t *testing.T, data []byte, hit func(string))
 		data     []byte
 		complete bool
+		partial  bool // a cut record, reported apart from complete
 	}{
-		{"ops exactly at the cap", fuzzTreeOps, ops, true},
-		{"ops with a byte after the cap", fuzzTreeOps, append(slices.Clone(ops), 0), false},
-		{"ops cut in the last record", fuzzTreeOps, ops[:len(ops)-1], false},
-		{"queries exactly at the cap", fuzzTreeQueries, queries, true},
-		{"queries with a byte after the cap", fuzzTreeQueries, append(slices.Clone(queries), 0), false},
-		{"queries cut in the last record", fuzzTreeQueries, queries[:len(queries)-1], false},
+		{"ops exactly at the cap", fuzzTreeOps, ops, true, false},
+		{"ops with a byte after the cap", fuzzTreeOps, append(slices.Clone(ops), 0), false, false},
+		{"ops cut in the last record", fuzzTreeOps, ops[:len(ops)-1], false, false},
+		{"queries exactly at the cap", fuzzTreeQueries, queries, true, false},
+		{"queries with a byte after the cap", fuzzTreeQueries, append(slices.Clone(queries), 0), false, false},
+		{"queries cut in the last record", fuzzTreeQueries, queries[:len(queries)-1], false, true},
+		{"queries cut after the flags of a query", fuzzTreeQueries, queries[:2+len(insert)+1], false, true},
+		{"intervals cut, two declared, one given", fuzzTreeQueries, fuzzSeed([]byte{1, 2}, insert), false, true},
+		{"intervals cut inside the first", fuzzTreeQueries, fuzzSeed([]byte{1, 2}, insert[:2]), false, true},
 	} {
 		seen := map[string]bool{}
 		tc.run(t, tc.data, func(branch string) { seen[branch] = true })
-		if seen["complete"] != tc.complete {
-			t.Errorf("%s: complete = %v, want %v", tc.name, seen["complete"], tc.complete)
+		if seen["complete"] != tc.complete || seen["partial"] != tc.partial {
+			t.Errorf("%s: complete = %v, partial = %v, want %v, %v",
+				tc.name, seen["complete"], seen["partial"], tc.complete, tc.partial)
 		}
 	}
 }
