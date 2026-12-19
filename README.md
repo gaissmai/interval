@@ -240,8 +240,4 @@ A transaction pays off most when the updates are close together and share
 their paths; for random updates in a large tree it saves allocations, not
 time.
 
-Compared with v0.10 on the same data and the same machine (a 2-core VM),
-v0.11 is 2x to 24x faster for the queries and 2.5x to 14x for the
-updates and New.
-
 Run `go test -bench .` for your machine.
