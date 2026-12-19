@@ -495,7 +495,15 @@ func fuzzTreeOps(t *testing.T, data []byte, hit func(branch string)) {
 	}
 
 LOOP:
-	for range fuzzMaxOps {
+	for ops := 0; ; ops++ {
+		if ops == fuzzMaxOps {
+			// at the cap the input is complete only if it is used up
+			// exactly, the last instruction ended on its last byte
+			if in.pos == len(in.data) {
+				hit("complete")
+			}
+			break
+		}
 		op, ok := in.next()
 		if !ok {
 			hit("complete") // the data ended on an instruction border
@@ -762,10 +770,21 @@ func fuzzTreeQueries(t *testing.T, data []byte, hit func(branch string)) {
 	}
 
 	tx := tree.Txn()
-	for range fuzzMaxQueries {
+	for queries := 0; ; queries++ {
+		if queries == fuzzMaxQueries {
+			// at the cap complete only if the input is used up exactly
+			if in.pos == len(in.data) {
+				hit("complete")
+			}
+			break
+		}
+		start := in.pos
 		q, ok := in.ival()
 		if !ok {
-			hit("complete")
+			// complete only at a query border, not inside a query
+			if in.pos == start {
+				hit("complete")
+			}
 			break
 		}
 		if less(q.hi, q.lo) {
@@ -877,6 +896,44 @@ func TestFuzzQueriesSeeds(t *testing.T) {
 	for _, branch := range []string{"invalid query", "stored query", "query"} {
 		if !all[branch] {
 			t.Errorf("no seed reaches %q", branch)
+		}
+	}
+}
+
+// TestFuzzCap: at the instruction or query cap, an input is complete if
+// the last permitted record used it up exactly, and not if bytes remain.
+func TestFuzzCap(t *testing.T) {
+	t.Parallel()
+	insert := encIval(0, u(1), u(2), false)
+	ops := []byte{1}
+	for range fuzzMaxOps {
+		ops = append(ops, opsInsert)
+		ops = append(ops, insert...)
+	}
+
+	queries := []byte{1, 1}
+	queries = append(queries, insert...)
+	for range fuzzMaxQueries {
+		queries = append(queries, insert...)
+	}
+
+	for _, tc := range []struct {
+		name     string
+		run      func(t *testing.T, data []byte, hit func(string))
+		data     []byte
+		complete bool
+	}{
+		{"ops exactly at the cap", fuzzTreeOps, ops, true},
+		{"ops with a byte after the cap", fuzzTreeOps, append(slices.Clone(ops), 0), false},
+		{"ops cut in the last record", fuzzTreeOps, ops[:len(ops)-1], false},
+		{"queries exactly at the cap", fuzzTreeQueries, queries, true},
+		{"queries with a byte after the cap", fuzzTreeQueries, append(slices.Clone(queries), 0), false},
+		{"queries cut in the last record", fuzzTreeQueries, queries[:len(queries)-1], false},
+	} {
+		seen := map[string]bool{}
+		tc.run(t, tc.data, func(branch string) { seen[branch] = true })
+		if seen["complete"] != tc.complete {
+			t.Errorf("%s: complete = %v, want %v", tc.name, seen["complete"], tc.complete)
 		}
 	}
 }
