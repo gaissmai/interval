@@ -1,21 +1,27 @@
-go.work
+# Allowlisting gitignore template for GO projects prevents us
+# from adding various unwanted local files, such as generated
+# files, developer configurations or IDE-specific files etc.
 #
-# Binaries for programs and plugins
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
+# Recommended: Go.AllowList.gitignore
 
-# Test binary, built with `go test -c`
-*.test
+# Ignore everything
+*
 
-# Output of the go coverage tool, specifically when used with LiteIDE
-*.out
-cover.*
+# But not these files...
+!/.gitignore
 
-# some test cmds
-tests/
+!*.yml
+!*.yaml
 
-# Dependency directories (remove the comment below to include it)
-# vendor/
+!*.go
+!go.sum
+!go.mod
+
+!*.md
+!LICENSE*
+
+# ...even if they are in subdirectories
+!*/
+
+!scripts/**
+!**/testdata/**

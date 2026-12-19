@@ -16,6 +16,8 @@ When generating or modifying code:
 # Module Overview Files
 When reviewing any PR in this repository, ALWAYS consult the following files for context:
 - `README.md` - public API and usage documentation
-- `doc.go` -  - terms, placement rules, invariants
+- `doc.go` - package overview: items, domains, queries, updates
+- `tree.go` - Tree: persistence, copies, complexity, the update methods
+- `write.go` - the writer and the treap algorithms
 
 These files describe the module's architecture and design intent.

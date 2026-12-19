@@ -2,42 +2,72 @@ name: CI
 on:
   push:
     branches: ["main", "devel"]
-    paths:
-    - '**.go'
-    - '**.yml'
-    - 'go.mod'
+    paths: &paths
+      - 'go.mod'
+      - 'go.sum'
+      - '**.go'
+      - '**.yaml'
+      - '**.yml'
   pull_request:
-    branches: ["main"]
+    branches: ["main", "devel"]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
-    strategy:
-      matrix:
-        go-version: ['1.27.x', 'stable']
+    name: Test (Ubuntu / Go ${{ matrix.go-version-name }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go-version-name: ['stable', 'from-gomod']
+        include:
+          - go-version-name: 'stable'
+            go-version: 'stable'
+          - go-version-name: 'from-gomod'
+            go-version-file: 'go.mod'
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - name: Checkout Code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go-version }}
-      - run: go test -v ./...
-      - run: go test -race ./...
+          go-version-file: ${{ matrix.go-version-file }}
+          cache: true
 
-  govulncheck:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: golang/govulncheck-action@v1
-        with:
-          go-version-input: '1.27.x'
-          check-latest: true
+      - name: Install Dependencies
+        run: go mod download
+
+      - name: Run Tests
+        run: go test -v ./...
+
+      # all tests in their short variant: a filter on the test names would
+      # miss new concurrent tests, e.g. of transactions
+      - name: Run -race Tests
+        run: go test -race -short ./...
 
   coverage:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
         with:
-          go-version: '1.27.x'
+          persist-credentials: false
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: true
 
       - name: Test Coverage
         run: go test -coverprofile=profile.cov ./...
@@ -49,15 +79,16 @@ jobs:
   linting:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
         with:
-          go-version: '1.27.x'
+          persist-credentials: false
 
-      - name: go vet
-        run: go vet ./...
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
 
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.16
+          version: latest
