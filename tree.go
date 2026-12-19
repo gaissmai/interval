@@ -355,12 +355,14 @@ func (t *Tree[T]) callModify(cb func(old T, found bool) (T, Op), old T, found bo
 // Union inserts all items of o into t. For intervals in both trees the
 // item of o wins. o is not changed, as long as it shares no nodes with t.
 //
-// The nodes of o are copied, t and o share no nodes afterwards. But
-// Union changes the nodes of t in place: if o shares nodes with t, e.g. o
-// comes from a persistent update of t or t from one of o, o would change
-// too. A clone of o doesn't help, it is t whose nodes are changed. Use
-// [Tree.UnionPersist] then, or Union on a clone of t, see Persistence in
-// [Tree].
+// The nodes of o are copied into t, so the merge adds no sharing: if t
+// and o shared no nodes before, they share none afterwards.
+//
+// Sharing that already exists is not undone. Union changes the nodes of t
+// in place: if o shares nodes with t, e.g. o comes from a persistent
+// update of t or t from one of o, o would change too. A clone of o doesn't
+// help, it is t whose nodes are changed. Use [Tree.UnionPersist] then, or
+// Union on a clone of t, see Persistence in [Tree].
 func (t *Tree[T]) Union(o *Tree[T]) {
 	t.copyCheck()
 	if o == nil || o == t {
