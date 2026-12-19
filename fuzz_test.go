@@ -169,24 +169,13 @@ func (in *fuzzInput) ival() (ival, bool) {
 
 // ---- checks ----
 
-// dumpTree returns the structure of the tree: the nodes in preorder with
-// depth, bounds, item and priority. A version must keep it exactly, not
-// only its content.
+// dumpTree returns the structure of the tree, see Tree.dump, with the
+// items and their values. A version must keep it exactly, not only its
+// content.
 func dumpTree(t *Tree[ival]) string {
-	var sb strings.Builder
-	for dom, root := range t.roots {
-		var walk func(n *node[ival], depth int)
-		walk = func(n *node[ival], depth int) {
-			if n == nil {
-				return
-			}
-			fmt.Fprintf(&sb, "%d %d %v %d %d %d\n", dom, depth, n.item, n.item.val, n.prio, n.count)
-			walk(n.left, depth+1)
-			walk(n.right, depth+1)
-		}
-		walk(root, 0)
-	}
-	return sb.String()
+	return t.dumpString(dumpOptions[ival]{Item: func(x ival) string {
+		return fmt.Sprintf("%v=%d", x, x.val)
+	}})
 }
 
 // lookupModel returns the last covering interval in sort order.

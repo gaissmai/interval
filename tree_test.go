@@ -636,3 +636,85 @@ func TestFprintNoEmptyWrite(t *testing.T) {
 		t.Fatalf("Fprint: err %v, %d writes", err, cw.n)
 	}
 }
+
+func TestDump(t *testing.T) {
+	t.Parallel()
+	g := gen{r: rand.New(rand.NewPCG(7, 8)), width: 1000, doms: 2}
+	tree, m := randomTree(g, 300)
+	tree.Insert(mk(200, 1, 2)) // domain 200, the roots slice grows
+	m.insert(mk(200, 1, 2))
+
+	stats := tree.stats()
+	if len(stats) != 3 || stats[2].dom != 200 {
+		t.Fatalf("stats: %+v", stats)
+	}
+	for _, s := range stats {
+		if s.size < 1 || s.maxDepth < 1 || s.avgDepth < 1 || s.avgDepth > float64(s.maxDepth) {
+			t.Fatalf("stats inconsistent: %+v", s)
+		}
+	}
+
+	out := tree.dumpString(dumpOptions[ival]{Item: func(x ival) string { return x.String() }})
+	lines := strings.Split(strings.TrimSuffix(out, "\n"), "\n")
+
+	// per domain one header, one line per node, empty lines between
+	if want := len(m) + 3 + 2; len(lines) != want {
+		t.Fatalf("dump has %d lines, want %d", len(lines), want)
+	}
+
+	// every item appears once, and the depth of the deepest line matches
+	// the statistics. The prefix of a node at depth d >= 2 is d-2 segments
+	// of 3 runes, then the 4 runes of the marker, e.g. "├─L ".
+	seen := map[string]int{}
+	maxDepth := map[int]int{}
+	dom := -1
+	for _, ln := range lines {
+		if strings.HasPrefix(ln, "domain ") {
+			dom++
+			continue
+		}
+		if ln == "" {
+			continue
+		}
+		f := strings.Fields(ln)
+		seen[f[len(f)-1]]++
+		before, _, _ := strings.Cut(ln, "[")
+		depth := 1
+		if n := len([]rune(before)); n > 0 {
+			depth = 2 + (n-4)/3
+		}
+		maxDepth[dom] = max(maxDepth[dom], depth)
+	}
+	for _, x := range m {
+		if seen[x.String()] != 1 {
+			t.Fatalf("item %v appears %d times", x, seen[x.String()])
+		}
+	}
+	for i, s := range stats {
+		if maxDepth[i] != s.maxDepth {
+			t.Fatalf("domain %d: dump depth %d, stats %d", s.dom, maxDepth[i], s.maxDepth)
+		}
+	}
+
+	// without a formatter no items, items that aren't printable escaped
+	if strings.Contains(tree.dumpString(dumpOptions[ival]{}), m[0].String()) {
+		t.Fatal("dump without formatter shows items")
+	}
+	esc := New(mk(0, 1, 2)).dumpString(dumpOptions[ival]{Item: func(ival) string { return "a\nb" }})
+	if !strings.HasSuffix(esc, `a\nb`+"\n") {
+		t.Fatalf("not escaped: %q", esc)
+	}
+
+	// empty and nil trees dump nothing, a failing writer is reported
+	if new(Tree[ival]).dumpString(dumpOptions[ival]{}) != "" || (*Tree[ival])(nil).dumpString(dumpOptions[ival]{}) != "" {
+		t.Fatal("empty tree dumps something")
+	}
+	if err := tree.dump(&failWriter{n: 1}, dumpOptions[ival]{}); err == nil {
+		t.Fatal("dump: write error not reported")
+	}
+
+	// hex128 across the two words
+	if got := hex128(Uint128{1, 2}); got != "0x10000000000000002" {
+		t.Fatalf("hex128: %s", got)
+	}
+}
