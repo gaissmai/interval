@@ -22,6 +22,9 @@ prefix table doesn't fit. For IP prefixes alone, use
 type whose bounds map monotonically to unsigned 128-bit integers: time spans,
 port ranges, version ranges.
 
+How `interval` works, from treaps to persistent updates, is explained step by
+step in the [interval wiki](https://github.com/gaissmai/interval/wiki).
+
 - in place and persistent (immutable) updates, lock-free readers with a
   single writer
 - transactions: many updates at once, each node copied only once
@@ -199,11 +202,22 @@ random seed per process, so within a process the shape depends only on the
 content. A node is 72 bytes plus the item, on a 64-bit architecture and
 subject to alignment; with a pointer as item it is 80 bytes.
 
-To learn about treaps, see the lectures by Pavel Mavrin, e.g.
-"[Treaps, implicit keys]", and the paper "[Fast Set Operations Using Treaps]"
-by Guy E. Blelloch and Margaret Reid-Miller.
+The wiki explains each part, with pictures generated from the code:
+[Treaps](https://github.com/gaissmai/interval/wiki/Treaps),
+[Split and Join](https://github.com/gaissmai/interval/wiki/Split-and-Join),
+[Augmentation](https://github.com/gaissmai/interval/wiki/Augmentation),
+[Queries, Step by Step](https://github.com/gaissmai/interval/wiki/Queries-Step-by-Step)
+and [Persistence and Transactions](https://github.com/gaissmai/interval/wiki/Persistence-and-Transactions).
+
+To familiarize yourself with treaps, see the extraordinarily good lectures
+from Pavel Mavrin about algorithms and data structures, e.g.
+"[Treaps, implicit keys]", or follow [some links about treaps] from one of
+the inventors. Especially useful is the paper
+"[Fast Set Operations Using Treaps]" by Guy E. Blelloch and Margaret
+Reid-Miller.
 
 [Treaps, implicit keys]: https://youtu.be/svAHk-FAQgM
+[some links about treaps]: http://faculty.washington.edu/aragon/treaps.html
 [Fast Set Operations Using Treaps]: https://www.cs.cmu.edu/~scandal/papers/treaps-spaa98.pdf
 
 ## Benchmarks
