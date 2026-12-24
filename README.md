@@ -15,12 +15,15 @@
 the most specific covering interval, all covering or covered intervals,
 overlaps, and more.
 
-It is designed for IP ranges, e.g. in access control lists or IP address
-management, where arbitrary ranges like `10.0.0.3-10.0.0.17` occur and a
-prefix table doesn't fit. For IP prefixes alone, use
-[github.com/gaissmai/bart](https://github.com/gaissmai/bart). The package works for any interval
-type whose bounds map monotonically to unsigned 128-bit integers: time spans,
-port ranges, version ranges.
+It is designed for IP ranges, e.g. in access control lists or IP address management,
+where arbitrary ranges like `10.0.0.3-10.0.0.17` occur and a prefix table doesn't fit.
+For IP prefixes alone, use [github.com/gaissmai/bart](https://github.com/gaissmai/bart).
+If you only need to know whether an address is in a fixed set of ranges, with no payload
+and no updates, use [github.com/oschwald/netipz](https://github.com/oschwald/netipz): it
+merges the ranges into a sorted array of boundaries with a jump table, a lookup there
+reads two or three cache lines, where a tree follows a pointer per level. The package
+works for any interval type whose bounds map monotonically to unsigned 128-bit integers:
+time spans, port ranges, version ranges.
 
 How `interval` works, from treaps to persistent updates, is explained step by
 step in the [interval wiki](https://github.com/gaissmai/interval/wiki).
