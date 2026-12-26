@@ -195,7 +195,10 @@ type Hit struct {
 
 hits := interval.New[*Hit]()
 for _, ip := range addrs {
-	r, _ := current.Load().Lookup(iprange.FromAddr(ip))
+	r, ok := current.Load().Lookup(iprange.FromAddr(ip))
+	if !ok {
+		continue // no rule covers ip, r is nil
+	}
 	hits.Modify(r.IPRange, func(old *Hit, found bool) (*Hit, interval.Op) {
 		if !found {
 			return &Hit{r.IPRange, 1}, interval.OpStore
