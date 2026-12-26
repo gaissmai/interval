@@ -9,11 +9,11 @@ The first test at every node: does anything in this subtree reach
 `q.hi = 93`? The `maxHi` of the root is 95, so the search goes on.
 %%
 Right first
-`[22, 40]` sorts before `q`, so it may cover `q`. But the wanted interval
-is the **last** covering one in sort order, and the right subtree sorts
-after `[22, 40]`: if anything there covers `q`, it wins. So lookup calls
-itself on the right subtree first, and keeps `[22, 40]` and its left
-subtree for later.
+`[22, 40]` sorts before `q`. Such a node can cover `q`; this one ends too
+early, but lookup doesn't test that yet. The wanted interval is the **last**
+covering one in sort order, and the right subtree sorts after `[22, 40]`: if
+anything there covers `q`, it wins. So lookup calls itself on the right
+subtree first, and keeps `[22, 40]` and its left subtree for later.
 %%
 maxHi of [70, 90]
 Still 95: something below `[70, 90]` reaches 93.

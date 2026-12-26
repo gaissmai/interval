@@ -96,7 +96,8 @@ The depth counts the root as 1. The values come from one run, with the hash
 seed of that run; other runs differ a little. A plain search tree would
 have the depth n here.
 
-A lookup visits one node per level, so it costs O(log n) in expectation.
+The search for a key visits one node per level, so it costs O(log n) in
+expectation.
 Very deep treaps are possible, but extremely unlikely, and nobody can
 provoke them on purpose, see the next section.
 

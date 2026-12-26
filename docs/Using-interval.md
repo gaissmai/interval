@@ -226,7 +226,9 @@ item may still be visible in other versions.
   slice or a map, store a new item instead of changing the old one: other
   versions may share it.
 - **Don't copy a Tree by value.** Use pointers. `go vet` reports copies,
-  and the in place updates panic on a copy.
+  and the in place updates panic on a copy, but only if it was made after
+  the first in place update of the original. An update of an earlier copy
+  changes the original too, without a panic.
 - **Don't mix** in place and persistent updates on versions that share
   nodes. `Clone` makes a tree that shares nothing.
 - **Don't update the tree from a Modify callback.** It panics in place; for

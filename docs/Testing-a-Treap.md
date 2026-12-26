@@ -138,13 +138,17 @@ instead, which doesn't.
 
 The pictures of the algorithms in this guide are tested too. They are not
 drawn by hand: `guide_test.go` in the `interval` repository runs copies of
-`split`, `join`, `lookup` and `build` that take a snapshot at every step. Each test checks that its copy
-gives exactly the same treaps as the real function, and the example treap
-is checked to have the same shape for any insert order and for `build`.
-The code shown in the pages is read from the Go files. So if the code
-changes, the tests fail until the copies follow, and then the pictures and
-the code in the pages are generated anew. The checks run with every
-`go test`; see `docs/tools/README.md` for how the pictures are made.
+`split`, `join`, `lookup` and `build` that take a snapshot at every step.
+Each test checks that its copy gives the same result as the real function:
+exactly the same treaps, for `lookup` the same node. The example treap is
+checked to have the same shape for inserts in sort order, in reverse order
+and for `build`. These checks run with every `go test`.
+
+The tests compare results, not the steps in between. If a function takes
+another way to the same result, they don't notice it: then I have to change
+the copy by hand, and generate the pictures and the code in the pages anew.
+The code is read from the Go files. See `docs/tools/README.md` for how all
+that is made.
 
 ---
 
