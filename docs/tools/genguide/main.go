@@ -19,14 +19,15 @@ const (
 	steps  = "tools/steps"
 )
 
-// data is the directory with the JSON files, set once in main.
-var data string //nolint:gochecknoglobals // set once in main
+// data is the temporary directory with the JSON files, set by export.
+var data string //nolint:gochecknoglobals // set once in export
 
-// main exports the JSON files and runs all generators. Each call names the function of interval,
-// the Go file it lives in, and the page that shows it. The generators
-// are independent of each other; the order only groups them by page.
+// main exports the JSON files and runs all generators. Each call names the
+// function of interval, the Go file it lives in, and the page that shows it.
+// The generators are independent of each other; the order only groups them by
+// page.
 func main() {
-	data = export()
+	export()
 
 	// chapter 6: split and join step by step, the functions built on them
 	algorithm("split", "write.go", "Split-and-Join.md")
@@ -68,20 +69,23 @@ func main() {
 
 // export runs the tests in guide_test.go, which write the example treaps
 // and the traces of the algorithms as JSON into a new temporary directory,
-// and returns the directory.
-func export() string {
+// data.
+func export() {
 	dir, err := os.MkdirTemp("", "genguide")
 	if err != nil {
+		fatal(err)
+	}
+	// absolute, as the tests run in another directory
+	if data, err = filepath.Abs(dir); err != nil {
 		fatal(err)
 	}
 	// -count=1: a cached test writes no files
 	cmd := exec.Command("go", "test", "-count=1", "-run", "TestGuide", ".")
 	cmd.Dir = src
-	cmd.Env = append(os.Environ(), "GUIDE_OUT="+dir)
+	cmd.Env = append(os.Environ(), "GUIDE_OUT="+data)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		fatal(string(out), err)
 	}
-	return dir
 }
 
 // readFile returns the content of a file; it stops the program on error.
@@ -173,9 +177,10 @@ func save(path, content string) {
 	}
 }
 
-// fatal prints v to stderr and exits with status 1.
+// fatal prints v to stderr, removes the JSON files and exits with status 1.
 func fatal(v ...any) {
 	fmt.Fprintln(os.Stderr, v...)
+	_ = os.RemoveAll(data) // nothing to do if data is not set yet
 	os.Exit(1)
 }
 
