@@ -41,11 +41,6 @@ popped at most once, so all of it takes O(n), whatever the priorities.
 
 ## Build, step by step
 
-The animation builds the example treap from its nine nodes in sort order.
-The stack below the treap is the spine, root first.
-
-![build of the example treap, animated](images/build.svg)
-
 The code, with its comments:
 
 <!-- BEGIN generated: build code -->
@@ -94,12 +89,49 @@ func build[T any](ns []*node[T]) *node[T] {
 ```
 <!-- END generated: build code -->
 
-### Step by step
+### The steps
+
+They build the example treap from its nine nodes in sort order. The stack
+below the treap is the spine, root first.
 
 <!-- BEGIN generated: build steps -->
+<div class="steps" markdown>
+
+<div class="panel" markdown>
+
+```go
+func build[T any](ns []*node[T]) *node[T] {
+    if len(ns) == 0 {
+        return nil
+    }
+
+    spine := make([]*node[T], 0, 64)
+    for _, n := range ns {
+        var last *node[T]
+        for len(spine) > 0 && above(n, spine[len(spine)-1]) {
+            last = spine[len(spine)-1]
+            spine = spine[:len(spine)-1]
+        }
+        n.left = last
+        if len(spine) > 0 {
+            spine[len(spine)-1].right = n
+        }
+        spine = append(spine, n)
+    }
+
+    root := spine[0]
+    recalcAll(root)
+    return root
+}
+```
+
+</div>
+
+<div data-lines="1-1" markdown>
+
 ### Step 1: The nodes, in sort order
 
-![build, step 1](images/build-step-01.svg)
+![the nodes arrive in sort order, none is built yet; the spine is empty](images/build-step-01.svg)
 
 The nine leaves of the example arrive in sort order, dashed below: not
 built yet. Their priorities decide everything that follows. `maxHi` is
@@ -107,9 +139,13 @@ shown as unknown: while the shape grows it isn't kept up to date, `build`
 computes it once at the end. The spine, the path from the root always to
 the right, is empty.
 
+</div>
+
+<div data-lines="13-17" markdown>
+
 ### Step 2: [0, 30]: the first node
 
-![build, step 2](images/build-step-02.svg)
+![[0, 30] is the first node: the root, and the whole spine](images/build-step-02.svg)
 
 ```go
 n.left = last
@@ -121,9 +157,13 @@ spine = append(spine, n)
 
 The first node is the whole treap so far: the root, and the whole spine.
 
+</div>
+
+<div data-lines="13-17" markdown>
+
 ### Step 3: [5, 20] goes below [0, 30]
 
-![build, step 3](images/build-step-03.svg)
+![[5, 20] has a lower priority than [0, 30]: it becomes its right child](images/build-step-03.svg)
 
 ```go
 n.left = last
@@ -137,9 +177,13 @@ spine = append(spine, n)
 spine. Its priority, 60, is lower than that of the spine end, <code>[<b>0</b>, 30]</code>
 with 80, so nothing is popped: it becomes the right child of <code>[<b>0</b>, 30]</code>.
 
+</div>
+
+<div data-lines="13-17" markdown>
+
 ### Step 4: [10, 15] goes below [5, 20]
 
-![build, step 4](images/build-step-04.svg)
+![[10, 15] has a lower priority than [5, 20]: it becomes its right child](images/build-step-04.svg)
 
 ```go
 n.left = last
@@ -152,9 +196,13 @@ spine = append(spine, n)
 The same again: priority 35 is lower than 60, <code>[<b>10</b>, 15]</code> becomes the
 right child of the spine end and the new spine end.
 
+</div>
+
+<div data-lines="9-11" markdown>
+
 ### Step 5: [22, 40] pops the whole spine
 
-![build, step 5](images/build-step-05.svg)
+![[22, 40] has a higher priority than the end of the spine: pop [10, 15], [5, 20], [0, 30]](images/build-step-05.svg)
 
 ```go
 for len(spine) > 0 && above(n, spine[len(spine)-1]) {
@@ -167,9 +215,13 @@ heap order puts all of them below it: the loop pops <code>[<b>10</b>, 15]</code>
 and <code>[<b>0</b>, 30]</code>. The last one popped, <code>[<b>0</b>, 30]</code>, is the highest of them, and
 still holds the other two below it.
 
+</div>
+
+<div data-lines="13-17" markdown>
+
 ### Step 6: [22, 40] becomes the root
 
-![build, step 6](images/build-step-06.svg)
+![[22, 40] takes [0, 30] as its left child and becomes the new root](images/build-step-06.svg)
 
 ```go
 n.left = last
@@ -183,9 +235,13 @@ The popped chain sorts before <code>[<b>22</b>, 40]</code>, so <code>[<b>0</b>, 
 below it becomes the left child of <code>[<b>22</b>, 40]</code>. The spine is empty, so
 <code>[<b>22</b>, 40]</code> is the new root, and the spine is just <code>[<b>22</b>, 40]</code>.
 
+</div>
+
+<div data-lines="13-17" markdown>
+
 ### Step 7: [25, 30] goes below [22, 40]
 
-![build, step 7](images/build-step-07.svg)
+![[25, 30] has a lower priority than [22, 40]: it becomes its right child](images/build-step-07.svg)
 
 ```go
 n.left = last
@@ -197,9 +253,13 @@ spine = append(spine, n)
 
 Priority 30 is lower than 90: right child of <code>[<b>22</b>, 40]</code>.
 
+</div>
+
+<div data-lines="9-11" markdown>
+
 ### Step 8: [45, 95] pops [25, 30]
 
-![build, step 8](images/build-step-08.svg)
+![[45, 95] has a higher priority than the end of the spine: pop [25, 30]](images/build-step-08.svg)
 
 ```go
 for len(spine) > 0 && above(n, spine[len(spine)-1]) {
@@ -210,9 +270,13 @@ for len(spine) > 0 && above(n, spine[len(spine)-1]) {
 Priority 50 is higher than the 30 of the spine end <code>[<b>25</b>, 30]</code>, but lower
 than the 90 of <code>[<b>22</b>, 40]</code>. Only <code>[<b>25</b>, 30]</code> is popped.
 
+</div>
+
+<div data-lines="13-17" markdown>
+
 ### Step 9: [45, 95] takes [25, 30]
 
-![build, step 9](images/build-step-09.svg)
+![[45, 95] takes [25, 30] as its left child and becomes the right child of [22, 40]](images/build-step-09.svg)
 
 ```go
 n.left = last
@@ -225,9 +289,13 @@ spine = append(spine, n)
 <code>[<b>25</b>, 30]</code> becomes the left child of <code>[<b>45</b>, 95]</code>, and <code>[<b>45</b>, 95]</code> the new
 right child of <code>[<b>22</b>, 40]</code>, in the place of <code>[<b>25</b>, 30]</code>.
 
+</div>
+
+<div data-lines="13-17" markdown>
+
 ### Step 10: [50, 55] goes below [45, 95]
 
-![build, step 10](images/build-step-10.svg)
+![[50, 55] has a lower priority than [45, 95]: it becomes its right child](images/build-step-10.svg)
 
 ```go
 n.left = last
@@ -239,9 +307,13 @@ spine = append(spine, n)
 
 Priority 20 is lower than 50: right child of <code>[<b>45</b>, 95]</code>.
 
+</div>
+
+<div data-lines="9-11" markdown>
+
 ### Step 11: [70, 90] pops two nodes
 
-![build, step 11](images/build-step-11.svg)
+![[70, 90] has a higher priority than the end of the spine: pop [50, 55], [45, 95]](images/build-step-11.svg)
 
 ```go
 for len(spine) > 0 && above(n, spine[len(spine)-1]) {
@@ -252,9 +324,13 @@ for len(spine) > 0 && above(n, spine[len(spine)-1]) {
 Priority 70 is higher than 20 and 50: <code>[<b>50</b>, 55]</code> and <code>[<b>45</b>, 95]</code> are
 popped, <code>[<b>22</b>, 40]</code> with 90 stays.
 
+</div>
+
+<div data-lines="13-17" markdown>
+
 ### Step 12: [70, 90] takes [45, 95]
 
-![build, step 12](images/build-step-12.svg)
+![[70, 90] takes [45, 95] as its left child and becomes the right child of [22, 40]](images/build-step-12.svg)
 
 ```go
 n.left = last
@@ -267,9 +343,13 @@ spine = append(spine, n)
 <code>[<b>45</b>, 95]</code>, with <code>[<b>25</b>, 30]</code> and <code>[<b>50</b>, 55]</code> below it, becomes the left child
 of <code>[<b>70</b>, 90]</code>, and <code>[<b>70</b>, 90]</code> the right child of <code>[<b>22</b>, 40]</code>.
 
+</div>
+
+<div data-lines="13-17" markdown>
+
 ### Step 13: [72, 75] goes below [70, 90]
 
-![build, step 13](images/build-step-13.svg)
+![[72, 75] has a lower priority than [70, 90]: it becomes its right child](images/build-step-13.svg)
 
 ```go
 n.left = last
@@ -282,9 +362,13 @@ spine = append(spine, n)
 Priority 40 is lower than 70: right child of <code>[<b>70</b>, 90]</code>. All nine nodes
 are in place.
 
+</div>
+
+<div data-lines="20-21" markdown>
+
 ### Step 14: recalcAll
 
-![build, step 14](images/build-step-14.svg)
+![all nodes are built; recalcAll sets maxHi and count, children before parents](images/build-step-14.svg)
 
 ```go
 root := spine[0]
@@ -297,13 +381,21 @@ node still holds the values it got as a leaf, its own `hi` and 1.
 `recalc` on every node: now `maxHi` is known everywhere, and the root
 knows that <code>[<b>45</b>, 95]</code> reaches 95.
 
+</div>
+
+<div data-lines="1-1" markdown>
+
 ### Step 15: The result
 
-![build, step 15](images/build-step-15.svg)
+![the result: the same treap that the inserts give, built without a single search](images/build-step-15.svg)
 
 The same treap that nine inserts give, see [chapter 4](Treaps.md), built
 without a single search and without a single split: every node was
 pushed once and popped at most once.
+
+</div>
+
+</div>
 <!-- END generated: build steps -->
 
 ## Augmentation at the end

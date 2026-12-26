@@ -40,12 +40,6 @@ anything below can cover `q` at all. Then the sort order decides:
   subtree is searched first, recursively, then the node, then the loop
   goes on with the left subtree.
 
-The animation runs `Lookup` on the example treap for `q = [91, 93]`. The
-colors show what happens to each node: visited, visited but not covering,
-skipped by `maxHi`, the result.
-
-![lookup on the example treap for q = [91, 93], animated](images/lookup.svg)
-
 The code, with its comments:
 
 <!-- BEGIN generated: lookup code -->
@@ -85,21 +79,65 @@ func lookup[T any](n *node[T], lo, hi Uint128) *node[T] {
 ```
 <!-- END generated: lookup code -->
 
-### Step by step
+### Lookup, step by step
+
+The steps show `Lookup` on the example treap for `q = [91, 93]`. The
+colors show what happens to each node: visited, visited but not covering,
+skipped by `maxHi`, the result.
 
 <!-- BEGIN generated: lookup steps -->
+<div class="steps" markdown>
+
+<div class="panel" markdown>
+
+```go
+func lookup[T any](n *node[T], lo, hi Uint128) *node[T] {
+    for n != nil {
+        if less(n.maxHi, hi) {
+            return nil
+        }
+
+        c := cmpKey(n.lo, n.hi, lo, hi)
+        if c > 0 {
+            n = n.left
+            continue
+        }
+        if c == 0 {
+            return n
+        }
+
+        if r := lookup(n.right, lo, hi); r != nil {
+            return r
+        }
+        if n.covers(lo, hi) {
+            return n
+        }
+        n = n.left
+    }
+    return nil
+}
+```
+
+</div>
+
+<div data-lines="1-1" markdown>
+
 ### Step 1: The query
 
-![lookup, step 1](images/lookup-step-01.svg)
+![Lookup of q = [91, 93]: the last interval in sort order that covers q](images/lookup-step-01.svg)
 
 `Lookup` of the query `q = [91, 93]`: the most specific interval that
 covers it, the last covering one in sort order, see
 [chapter 2](Sorting-Intervals.md). Only one interval covers it, `[45, 95]`;
 `[70, 90]` ends too early. The walk starts at the root.
 
+</div>
+
+<div data-lines="3-3" markdown>
+
 ### Step 2: maxHi of the root
 
-![lookup, step 2](images/lookup-step-02.svg)
+![maxHi of [22, 40] is 95 >= 93: an interval below may cover q](images/lookup-step-02.svg)
 
 ```go
 if less(n.maxHi, hi) {
@@ -108,9 +146,13 @@ if less(n.maxHi, hi) {
 The first test at every node: does anything in this subtree reach
 `q.hi = 93`? The `maxHi` of the root is 95, so the search goes on.
 
+</div>
+
+<div data-lines="16-16" markdown>
+
 ### Step 3: Right first
 
-![lookup, step 3](images/lookup-step-03.svg)
+![[22, 40] sorts before q: the right subtree sorts after it, search there first](images/lookup-step-03.svg)
 
 ```go
 if r := lookup(n.right, lo, hi); r != nil {
@@ -122,9 +164,13 @@ after `[22, 40]`: if anything there covers `q`, it wins. So lookup calls
 itself on the right subtree first, and keeps `[22, 40]` and its left
 subtree for later.
 
+</div>
+
+<div data-lines="3-3" markdown>
+
 ### Step 4: maxHi of [70, 90]
 
-![lookup, step 4](images/lookup-step-04.svg)
+![maxHi of [70, 90] is 95 >= 93: an interval below may cover q](images/lookup-step-04.svg)
 
 ```go
 if less(n.maxHi, hi) {
@@ -132,9 +178,13 @@ if less(n.maxHi, hi) {
 
 Still 95: something below `[70, 90]` reaches 93.
 
+</div>
+
+<div data-lines="16-16" markdown>
+
 ### Step 5: Right first, again
 
-![lookup, step 5](images/lookup-step-05.svg)
+![[70, 90] sorts before q: the right subtree sorts after it, search there first](images/lookup-step-05.svg)
 
 ```go
 if r := lookup(n.right, lo, hi); r != nil {
@@ -142,9 +192,13 @@ if r := lookup(n.right, lo, hi); r != nil {
 
 `[70, 90]` sorts before `q` as well. Again the right subtree comes first.
 
+</div>
+
+<div data-lines="3-4" markdown>
+
 ### Step 6: Skip [72, 75]
 
-![lookup, step 6](images/lookup-step-06.svg)
+![maxHi of [72, 75] is 75 < 93: no interval in this subtree reaches 93, skip it](images/lookup-step-06.svg)
 
 ```go
 if less(n.maxHi, hi) {
@@ -155,9 +209,13 @@ The `maxHi` of `[72, 75]` is 75: nothing in this subtree reaches 93, so
 nothing in it covers `q`. One comparison, and the subtree is done. The call
 returns nil.
 
+</div>
+
+<div data-lines="19-19" markdown>
+
 ### Step 7: [70, 90] doesn't cover q
 
-![lookup, step 7](images/lookup-step-07.svg)
+![nothing in the right subtree, and [70, 90] doesn't cover q: 90 < 93](images/lookup-step-07.svg)
 
 ```go
 if n.covers(lo, hi) {
@@ -166,9 +224,13 @@ if n.covers(lo, hi) {
 Back at `[70, 90]`: its right subtree had nothing, so `[70, 90]` itself
 would be next. But it ends at 90, before 93, so it doesn't cover `q`.
 
+</div>
+
+<div data-lines="22-24" markdown>
+
 ### Step 8: Then the left subtree
 
-![lookup, step 8](images/lookup-step-08.svg)
+![only the left subtree of [70, 90] is left, it sorts before [70, 90]](images/lookup-step-08.svg)
 
 ```go
     n = n.left
@@ -179,9 +241,13 @@ return nil
 Only the left subtree of `[70, 90]` is left. The loop goes on with it in
 the same call, no new recursion: `n = n.left`.
 
+</div>
+
+<div data-lines="3-3" markdown>
+
 ### Step 9: maxHi of [45, 95]
 
-![lookup, step 9](images/lookup-step-09.svg)
+![maxHi of [45, 95] is 95 >= 93: an interval below may cover q](images/lookup-step-09.svg)
 
 ```go
 if less(n.maxHi, hi) {
@@ -189,9 +255,13 @@ if less(n.maxHi, hi) {
 
 95 again, the search goes on.
 
+</div>
+
+<div data-lines="16-16" markdown>
+
 ### Step 10: Right first
 
-![lookup, step 10](images/lookup-step-10.svg)
+![[45, 95] sorts before q: the right subtree sorts after it, search there first](images/lookup-step-10.svg)
 
 ```go
 if r := lookup(n.right, lo, hi); r != nil {
@@ -199,9 +269,13 @@ if r := lookup(n.right, lo, hi); r != nil {
 
 `[45, 95]` sorts before `q`, so its right subtree comes first.
 
+</div>
+
+<div data-lines="3-4" markdown>
+
 ### Step 11: Skip [50, 55]
 
-![lookup, step 11](images/lookup-step-11.svg)
+![maxHi of [50, 55] is 55 < 93: no interval in this subtree reaches 93, skip it](images/lookup-step-11.svg)
 
 ```go
 if less(n.maxHi, hi) {
@@ -210,9 +284,13 @@ if less(n.maxHi, hi) {
 
 The `maxHi` of `[50, 55]` is 55, far below 93: skipped.
 
+</div>
+
+<div data-lines="19-20" markdown>
+
 ### Step 12: [45, 95] covers q
 
-![lookup, step 12](images/lookup-step-12.svg)
+![nothing in the right subtree, but [45, 95] covers q: it is the result](images/lookup-step-12.svg)
 
 ```go
 if n.covers(lo, hi) {
@@ -224,9 +302,13 @@ Back at `[45, 95]`: nothing in its right subtree, and `[45, 95]` covers
 everything after it was in the subtrees searched before. Its left subtree
 sorts before it and is never looked at.
 
+</div>
+
+<div data-lines="16-17" markdown>
+
 ### Step 13: Back at the root
 
-![lookup, step 13](images/lookup-step-13.svg)
+![the right subtree of [22, 40] found [45, 95]: that is the last covering interval](images/lookup-step-13.svg)
 
 ```go
 if r := lookup(n.right, lo, hi); r != nil {
@@ -237,13 +319,21 @@ The call on the right subtree of the root returns `[45, 95]`. The root
 returns it at once: whatever its left subtree holds sorts before
 `[45, 95]`, so it can't be the last covering interval.
 
+</div>
+
+<div data-lines="1-1" markdown>
+
 ### Step 14: The result
 
-![lookup, step 14](images/lookup-step-14.svg)
+![the result is [45, 95]; the left subtree of the root was never visited](images/lookup-step-14.svg)
 
 `[45, 95]`, after five nodes. The other four were never visited: the left
 subtree of the root, because the answer was found on its right, and
 `[25, 30]`, the left child of the result.
+
+</div>
+
+</div>
 <!-- END generated: lookup steps -->
 
 ### How many nodes?

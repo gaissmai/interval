@@ -57,21 +57,24 @@
     .doth { fill: #3fb950; }
   }
 </style>
-<line class="ln" x1="40.0" y1="158.0" x2="102.0" y2="184.0" opacity="1"></line>
-<line class="ln" x1="102.0" y1="232.0" x2="164.0" y2="258.0" opacity="1"></line>
-<line class="ln" x1="226.0" y1="84.0" x2="40.0" y2="110.0" opacity="1"></line>
-<line class="ln" x1="226.0" y1="84.0" x2="288.0" y2="110.0" opacity="1"></line>
-<line class="ln" x1="412.0" y1="84.0" x2="350.0" y2="110.0" opacity="1"></line>
-<line class="ln" x1="412.0" y1="84.0" x2="474.0" y2="110.0" opacity="1"></line>
-<g transform="translate(40.0,134.0)"><rect class="bxa" x="-27.0" y="-24.0" width="54" height="48" rx="6" opacity="1"></rect><text class="tn" x="0" y="-9" text-anchor="middle">0<tspan class="tnh">–30</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 80</text><text class="tx" x="0" y="18" text-anchor="middle" opacity="1">maxHi 30</text></g>
-<g transform="translate(102.0,208.0)"><rect class="bxa" x="-27.0" y="-24.0" width="54" height="48" rx="6" opacity="1"></rect><text class="tn" x="0" y="-9" text-anchor="middle">5<tspan class="tnh">–20</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 60</text><text class="tx" x="0" y="18" text-anchor="middle" opacity="1">maxHi 20</text></g>
-<g transform="translate(164.0,282.0)"><rect class="bxa" x="-27.0" y="-24.0" width="54" height="48" rx="6" opacity="1"></rect><text class="tn" x="0" y="-9" text-anchor="middle">10<tspan class="tnh">–15</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 35</text><text class="tx" x="0" y="18" text-anchor="middle" opacity="1">maxHi 15</text></g>
-<g transform="translate(226.0,60.0)"><rect class="bxa" x="-27.0" y="-24.0" width="54" height="48" rx="6" opacity="1"></rect><text class="tn" x="0" y="-9" text-anchor="middle">22<tspan class="tnh">–40</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 90</text><text class="tx" x="0" y="18" text-anchor="middle" opacity="1">maxHi 40</text></g>
-<g transform="translate(288.0,134.0)"><rect class="bxa" x="-27.0" y="-24.0" width="54" height="48" rx="6" opacity="1"></rect><rect class="ac" x="-31.0" y="-28.0" width="62" height="56" rx="9" opacity="1"></rect><text class="tn" x="0" y="-9" text-anchor="middle">25<tspan class="tnh">–30</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 30</text><text class="tx" x="0" y="18" text-anchor="middle" opacity="1">maxHi 30</text></g>
-<g transform="translate(350.0,134.0)"><rect class="bxw" x="-27.0" y="-24.0" width="54" height="48" rx="6" opacity="1"></rect><rect class="ac" x="-31.0" y="-28.0" width="62" height="56" rx="9" opacity="1"></rect><text class="tn" x="0" y="-9" text-anchor="middle">50<tspan class="tnh">–55</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 20</text><text class="tx" x="0" y="18" text-anchor="middle" opacity="1">maxHi 55</text></g>
-<g transform="translate(412.0,60.0)"><rect class="bxw" x="-27.0" y="-24.0" width="54" height="48" rx="6" opacity="1"></rect><text class="tn" x="0" y="-9" text-anchor="middle">70<tspan class="tnh">–90</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 70</text><text class="tx" x="0" y="18" text-anchor="middle" opacity="1">maxHi 90</text></g>
-<g transform="translate(474.0,134.0)"><rect class="bxw" x="-27.0" y="-24.0" width="54" height="48" rx="6" opacity="1"></rect><text class="tn" x="0" y="-9" text-anchor="middle">72<tspan class="tnh">–75</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 40</text><text class="tx" x="0" y="18" text-anchor="middle" opacity="1">maxHi 75</text></g>
-<g opacity="1"><text class="ts" x="20" y="342">call stack</text><text class="tm" x="20" y="360">join(a = [22, 40], b = [70, 90])</text><text class="tm" x="34" y="378">join(a = [25, 30], b = [70, 90])</text><text class="tm" x="48" y="396">join(a = [25, 30], b = [50, 55])</text></g>
+<line class="ln" data-from="0,30" data-to="5,20" x1="40.0" y1="158.0" x2="102.0" y2="184.0"/>
+<line class="ln" data-from="5,20" data-to="10,15" x1="102.0" y1="232.0" x2="164.0" y2="258.0"/>
+<line class="ln" data-from="22,40" data-to="0,30" x1="226.0" y1="84.0" x2="40.0" y2="110.0"/>
+<line class="ln" data-from="22,40" data-to="25,30" x1="226.0" y1="84.0" x2="288.0" y2="110.0"/>
+<line class="ln" data-from="70,90" data-to="50,55" x1="412.0" y1="84.0" x2="350.0" y2="110.0"/>
+<line class="ln" data-from="70,90" data-to="72,75" x1="412.0" y1="84.0" x2="474.0" y2="110.0"/>
+<g data-id="0,30" transform="translate(40.0,134.0)"><rect class="bxa" x="-27.0" y="-24.0" width="54" height="48" rx="6"/><text class="tn" x="0" y="-9" text-anchor="middle">0<tspan class="tnh">–30</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 80</text><text class="tx" x="0" y="18" text-anchor="middle">maxHi 30</text></g>
+<g data-id="5,20" transform="translate(102.0,208.0)"><rect class="bxa" x="-27.0" y="-24.0" width="54" height="48" rx="6"/><text class="tn" x="0" y="-9" text-anchor="middle">5<tspan class="tnh">–20</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 60</text><text class="tx" x="0" y="18" text-anchor="middle">maxHi 20</text></g>
+<g data-id="10,15" transform="translate(164.0,282.0)"><rect class="bxa" x="-27.0" y="-24.0" width="54" height="48" rx="6"/><text class="tn" x="0" y="-9" text-anchor="middle">10<tspan class="tnh">–15</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 35</text><text class="tx" x="0" y="18" text-anchor="middle">maxHi 15</text></g>
+<g data-id="22,40" transform="translate(226.0,60.0)"><rect class="bxa" x="-27.0" y="-24.0" width="54" height="48" rx="6"/><text class="tn" x="0" y="-9" text-anchor="middle">22<tspan class="tnh">–40</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 90</text><text class="tx" x="0" y="18" text-anchor="middle">maxHi 40</text></g>
+<g data-id="25,30" transform="translate(288.0,134.0)"><rect class="bxa" x="-27.0" y="-24.0" width="54" height="48" rx="6"/><rect class="ac" x="-31.0" y="-28.0" width="62" height="56" rx="9"/><text class="tn" x="0" y="-9" text-anchor="middle">25<tspan class="tnh">–30</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 30</text><text class="tx" x="0" y="18" text-anchor="middle">maxHi 30</text></g>
+<g data-id="50,55" transform="translate(350.0,134.0)"><rect class="bxw" x="-27.0" y="-24.0" width="54" height="48" rx="6"/><rect class="ac" x="-31.0" y="-28.0" width="62" height="56" rx="9"/><text class="tn" x="0" y="-9" text-anchor="middle">50<tspan class="tnh">–55</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 20</text><text class="tx" x="0" y="18" text-anchor="middle">maxHi 55</text></g>
+<g data-id="70,90" transform="translate(412.0,60.0)"><rect class="bxw" x="-27.0" y="-24.0" width="54" height="48" rx="6"/><text class="tn" x="0" y="-9" text-anchor="middle">70<tspan class="tnh">–90</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 70</text><text class="tx" x="0" y="18" text-anchor="middle">maxHi 90</text></g>
+<g data-id="72,75" transform="translate(474.0,134.0)"><rect class="bxw" x="-27.0" y="-24.0" width="54" height="48" rx="6"/><text class="tn" x="0" y="-9" text-anchor="middle">72<tspan class="tnh">–75</tspan></text><text class="tx" x="0" y="5" text-anchor="middle">prio 40</text><text class="tx" x="0" y="18" text-anchor="middle">maxHi 75</text></g>
+<text class="ts" x="20" y="342">call stack</text>
+<text class="tm" x="20" y="360">join(a = [22, 40], b = [70, 90])</text>
+<text class="tm" x="34" y="378">join(a = [25, 30], b = [70, 90])</text>
+<text class="tm" x="48" y="396">join(a = [25, 30], b = [50, 55])</text>
 <rect class="bxa" x="20" y="446" width="14" height="14" rx="3"/>
 <text class="ts" x="40" y="458">treap a</text>
 <rect class="bxw" x="95" y="446" width="14" height="14" rx="3"/>
