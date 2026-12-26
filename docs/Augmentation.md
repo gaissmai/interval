@@ -6,7 +6,8 @@
 > node reaches a given address; if not, the whole subtree is skipped. A
 > second field, `count`, holds the size of the subtree, for `Size` in
 > constant time. Both are kept up to date by `recalc`, which every
-> algorithm calls on the way back up. A node is 80 bytes.
+> algorithm calls on the way back up. A node is 80 bytes with a pointer
+> as item.
 
 ## What the order doesn't tell
 
@@ -124,9 +125,11 @@ persistent version of [chapter 9](Persistence-and-Transactions.md). In the
 nodes, `recalc` keeps it right along with `maxHi`, and the versions share
 it with the nodes.
 
-`count` is a `uint32`, so a domain holds at most 2³²−1 intervals. It costs
-nothing: it fills the four bytes after the 32-bit priority that the
-alignment of the item would waste anyway.
+`count` is a `uint32`, so a domain must not hold more than 2³²−1 intervals.
+This is not checked: beyond it `count` overflows and `Size` is wrong. But
+that many nodes take 320 GiB. The field itself costs nothing: it fills the
+four bytes after the 32-bit priority that the alignment of the item would
+waste anyway.
 
 ## The node
 
