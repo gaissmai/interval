@@ -146,9 +146,19 @@ and for `build`. These checks run with every `go test`.
 
 The tests compare results, not the steps in between. If a function takes
 another way to the same result, they don't notice it: then I have to change
-the copy by hand, and generate the pictures and the code in the pages anew.
-The code is read from the Go files. See `docs/tools/README.md` for how all
-that is made.
+the copy by hand.
+
+The code in the pages is read from the Go files. After a change, one command
+in the top directory of the repository makes the pictures and the generated
+parts of the pages anew, and `git diff` shows what was out of date:
+
+```sh
+go generate
+git diff docs
+```
+
+How it works is described in
+[docs/tools](https://github.com/gaissmai/interval/tree/main/docs/tools).
 
 ---
 
