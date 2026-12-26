@@ -35,7 +35,8 @@ differ, so `lo` alone gives the order: everything left of a node has a
 smaller `lo`, everything right of it a larger one.
 
 An in-order walk, left subtree, node, right subtree, visits the keys in
-sort order. That is how the iterators of `interval` work.
+sort order. That is how the iterators of `interval` work; `Backward` walks
+the other way round.
 
 ## The worst case: sorted input
 
@@ -91,15 +92,15 @@ real order was. The next chapter shows how.
 
 A tree for intervals must also keep `maxHi` right, the largest upper bound
 of each subtree, see [chapter 5](Augmentation.md). All three trees can do
-that in O(log n) per update. The interval tree of Cormen et al. is a
-red-black tree: `maxHi` changes on the search path anyway, recoloring
-doesn't change it, and each of the few rotations needs two nodes
-recalculated. The difference lies elsewhere:
+that in O(log n) per update, the treap in expectation. The interval tree of
+Cormen et al. is a red-black tree: `maxHi` changes on the search path
+anyway, recoloring doesn't change it, and each of the few rotations needs
+two nodes recalculated. The difference lies elsewhere:
 
 | | AVL tree | red-black tree | treap |
 |---|---|---|---|
 | depth | O(log n), guaranteed | O(log n), guaranteed | O(log n), expected |
-| keeping `maxHi` right | O(log n) | O(log n) | O(log n) |
+| keeping `maxHi` right | O(log n) | O(log n) | O(log n), expected |
 | nodes an update changes | the path, and nodes beside it | the path, and nodes beside it | only the paths it walks |
 | rebalancing cases | 4 rotations | 3 for insert, 4 for delete, and their mirror images | none, the priorities decide |
 | split, join, union | possible, more involved | possible, more involved | simple |

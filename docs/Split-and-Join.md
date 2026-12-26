@@ -339,10 +339,12 @@ node keeps only nodes that were below it before, or loses some of them.
 
 join is the reverse of split without a key in the middle. It takes two
 treaps `a` and `b`, all of `a` before all of `b`. The root of the result
-must be the root with the higher priority. If that is the root of `a`, its
-left subtree stays, and `b` is joined into its right subtree; if it is the
-root of `b`, `a` is joined into the left subtree of `b`. The recursion
-ends when one of the treaps is empty.
+must be the root with the higher priority; if both are equal, the sort
+order decides, see [chapter 4](Treaps.md#equal-priorities), here and in all
+the following. If that is the root of `a`, its left subtree stays, and `b`
+is joined into its right subtree; if it is the root of `b`, `a` is joined
+into the left subtree of `b`. The recursion ends when one of the treaps is
+empty.
 
 So join walks down the right spine of `a` and the left spine of `b` at
 the same time, and merges the two spines by priority.
@@ -770,9 +772,10 @@ survives, the other node is dropped.
 // union merges the treaps a and b. For an interval in both treaps the item
 // of b is taken if bWins, else the item of a.
 //
-// In place both inputs are consumed. Persistent and in a transaction, the
-// nodes of both inputs are made writable before a change: the inputs
-// stay unchanged, the result shares their unchanged subtrees.
+// In place both inputs are consumed. Persistent, the nodes of both inputs
+// are copied before a change: the inputs stay unchanged, the result shares
+// their unchanged subtrees. The same holds in a transaction, except for the
+// nodes that the transaction owns, they are changed in place.
 func union[T any](a, b *node[T], w writer[T], bWins bool) *node[T] {
 	if a == nil {
 		return b

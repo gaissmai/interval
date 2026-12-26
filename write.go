@@ -263,9 +263,10 @@ func setItem[T any](n *node[T], lo, hi Uint128, item T, w writer[T]) *node[T] {
 // union merges the treaps a and b. For an interval in both treaps the item
 // of b is taken if bWins, else the item of a.
 //
-// In place both inputs are consumed. Persistent and in a transaction, the
-// nodes of both inputs are made writable before a change: the inputs
-// stay unchanged, the result shares their unchanged subtrees.
+// In place both inputs are consumed. Persistent, the nodes of both inputs
+// are copied before a change: the inputs stay unchanged, the result shares
+// their unchanged subtrees. The same holds in a transaction, except for the
+// nodes that the transaction owns, they are changed in place.
 func union[T any](a, b *node[T], w writer[T], bWins bool) *node[T] {
 	if a == nil {
 		return b
