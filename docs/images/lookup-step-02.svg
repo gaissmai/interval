@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593 424" width="593" height="424" role="img" aria-label="lookup(n, lo, hi) for q = [91, 93], step 2 of 14">
+<title>lookup(n, lo, hi) for q = [91, 93], step 2 of 14</title>
+<style>
+  .t   { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .ts  { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tx  { font: 11px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tn  { font: bold 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tnh { font-weight: normal; fill: #59636e; }
+  .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
+  .th  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
+  .tw  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #9a6700; }
+  .tr  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #cf222e; }
+  .tm  { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; white-space: pre; }
+  .tmd { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln  { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .lnf { stroke: #d0d7de; stroke-width: 1; fill: none; }
+  .ac  { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .ach { stroke: #1a7f37; stroke-width: 2.5; fill: none; }
+  .bx  { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxg { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1; stroke-dasharray: 3 2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .bxr { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.5; }
+  .bxp { fill: #fbefff; stroke: #8250df; stroke-width: 1.5; }
+  .hl  { fill: #fff8c5; stroke: #d4a72c; stroke-width: 1; }
+  .pn  { fill: none; stroke: #d0d7de; stroke-width: 1; }
+  .dot { fill: #59636e; }
+  .dota { fill: #0969da; }
+  .doth { fill: #1a7f37; }
+  .gray { opacity: 0.35; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tn, .tm { fill: #e6edf3; }
+    .ts, .tx, .tmd, .tnh { fill: #9198a1; }
+    .tac { fill: #4493f8; }
+    .th { fill: #3fb950; }
+    .tw { fill: #d29922; }
+    .tr { fill: #f85149; }
+    .ln { stroke: #9198a1; }
+    .lnd { stroke: #6e7681; }
+    .lnf { stroke: #3d444d; }
+    .ac { stroke: #4493f8; }
+    .ach { stroke: #3fb950; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxg { fill: #151b23; stroke: #3d444d; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .bxr { fill: #3c1618; stroke: #f85149; }
+    .bxp { fill: #2e1f4d; stroke: #a371f7; }
+    .hl { fill: #3b2e00; stroke: #9a6700; }
+    .pn { stroke: #3d444d; }
+    .dot { fill: #9198a1; }
+    .dota { fill: #4493f8; }
+    .doth { fill: #3fb950; }
+  }
+</style>
+<line class="ln" x1="40.0" y1="141.0" x2="102.0" y2="171.0" opacity="1"></line>
+<line class="ln" x1="102.0" y1="205.0" x2="164.0" y2="235.0" opacity="1"></line>
+<line class="ln" x1="226.0" y1="77.0" x2="40.0" y2="107.0" opacity="1"></line>
+<line class="ln" x1="226.0" y1="77.0" x2="474.0" y2="107.0" opacity="1"></line>
+<line class="ln" x1="350.0" y1="205.0" x2="288.0" y2="235.0" opacity="1"></line>
+<line class="ln" x1="350.0" y1="205.0" x2="412.0" y2="235.0" opacity="1"></line>
+<line class="ln" x1="474.0" y1="141.0" x2="350.0" y2="171.0" opacity="1"></line>
+<line class="ln" x1="474.0" y1="141.0" x2="536.0" y2="171.0" opacity="1"></line>
+<g transform="translate(40.0,124.0)"><rect class="bx" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">0<tspan class="tnh">–30</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 30</text></g>
+<g transform="translate(102.0,188.0)"><rect class="bx" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">5<tspan class="tnh">–20</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 20</text></g>
+<g transform="translate(164.0,252.0)"><rect class="bx" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">10<tspan class="tnh">–15</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 15</text></g>
+<g transform="translate(226.0,60.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><rect class="ac" x="-31.0" y="-21.0" width="62" height="42" rx="9" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">22<tspan class="tnh">–40</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 95</text></g>
+<g transform="translate(288.0,252.0)"><rect class="bx" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">25<tspan class="tnh">–30</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 30</text></g>
+<g transform="translate(350.0,188.0)"><rect class="bx" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">45<tspan class="tnh">–95</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 95</text></g>
+<g transform="translate(412.0,252.0)"><rect class="bx" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">50<tspan class="tnh">–55</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 55</text></g>
+<g transform="translate(474.0,124.0)"><rect class="bx" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">70<tspan class="tnh">–90</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 95</text></g>
+<g transform="translate(536.0,188.0)"><rect class="bx" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">72<tspan class="tnh">–75</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 75</text></g>
+<g opacity="1"><text class="ts" x="20" y="312">call stack</text><text class="tm" x="20" y="330">lookup(n = [22, 40])</text></g>
+<rect class="bxa" x="20" y="398" width="14" height="14" rx="3"/>
+<text class="ts" x="40" y="410">visited</text>
+<rect class="bxw" x="95" y="398" width="14" height="14" rx="3"/>
+<text class="ts" x="115" y="410">visited, doesn&#x27;t cover q</text>
+<rect class="bxg" x="289" y="398" width="14" height="14" rx="3"/>
+<text class="ts" x="309" y="410">skipped by maxHi</text>
+<rect class="bxh" x="427" y="398" width="14" height="14" rx="3"/>
+<text class="ts" x="447" y="410">result</text>
+</svg>

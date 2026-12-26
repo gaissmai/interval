@@ -1,0 +1,50 @@
+# The guide in docs/, published at https://gaissmai.github.io/interval/ by
+# .github/workflows/docs.yml.
+#
+# Preview at http://localhost:8000/interval/:
+#
+#	pip install zensical==0.1.8
+#	zensical serve
+
+[project]
+site_name = "interval"
+site_url = "https://gaissmai.github.io/interval/"
+repo_url = "https://github.com/gaissmai/interval"
+extra_css = ["stylesheets/extra.css"]
+# not pages: docs/go.mod keeps docs/ out of the module zip, docs/tools/
+# holds the generator of the pictures
+exclude_docs = """
+go.mod
+tools/
+"""
+nav = [
+  { "How interval works" = "index.md" },
+  { "Part I: The data structure" = [ "Ranges-Not-Prefixes.md", "Sorting-Intervals.md", "Search-Trees-and-Their-Worst-Case.md", "Treaps.md", "Augmentation.md", "Split-and-Join.md", "Queries-Step-by-Step.md" ] },
+  { "Part II: Beyond the data structure" = [ "Building-in-Linear-Time.md", "Persistence-and-Transactions.md", "Testing-a-Treap.md", "Using-interval.md" ] },
+]
+
+[project.theme]
+font = false
+features = ["toc.integrate"]
+
+# Follow the system, without a switch: the SVGs do the same.
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+footnotes = {}
+md_in_html = {}
+sane_lists = {}
+tables = {}
+# only the chapters' main headings: the steps would fill the navigation
+toc = { permalink = true, toc_depth = 2 }
+"pymdownx.highlight" = {}
+"pymdownx.inlinehilite" = {}
+"pymdownx.superfences" = {}

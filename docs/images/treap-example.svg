@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 320" width="700" height="320" role="img" aria-label="The example treap with its priorities">
+<title>The example treap with its priorities</title>
+<style>
+  .t   { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .ts  { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tx  { font: 11px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tn  { font: bold 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tnh { font-weight: normal; fill: #59636e; }
+  .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
+  .th  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
+  .tw  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #9a6700; }
+  .tr  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #cf222e; }
+  .tm  { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; white-space: pre; }
+  .tmd { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln  { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .lnf { stroke: #d0d7de; stroke-width: 1; fill: none; }
+  .ac  { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .ach { stroke: #1a7f37; stroke-width: 2.5; fill: none; }
+  .bx  { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxg { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1; stroke-dasharray: 3 2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .bxr { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.5; }
+  .bxp { fill: #fbefff; stroke: #8250df; stroke-width: 1.5; }
+  .hl  { fill: #fff8c5; stroke: #d4a72c; stroke-width: 1; }
+  .pn  { fill: none; stroke: #d0d7de; stroke-width: 1; }
+  .dot { fill: #59636e; }
+  .dota { fill: #0969da; }
+  .doth { fill: #1a7f37; }
+  .gray { opacity: 0.35; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tn, .tm { fill: #e6edf3; }
+    .ts, .tx, .tmd, .tnh { fill: #9198a1; }
+    .tac { fill: #4493f8; }
+    .th { fill: #3fb950; }
+    .tw { fill: #d29922; }
+    .tr { fill: #f85149; }
+    .ln { stroke: #9198a1; }
+    .lnd { stroke: #6e7681; }
+    .lnf { stroke: #3d444d; }
+    .ac { stroke: #4493f8; }
+    .ach { stroke: #3fb950; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxg { fill: #151b23; stroke: #3d444d; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .bxr { fill: #3c1618; stroke: #f85149; }
+    .bxp { fill: #2e1f4d; stroke: #a371f7; }
+    .hl { fill: #3b2e00; stroke: #9a6700; }
+    .pn { stroke: #3d444d; }
+    .dot { fill: #9198a1; }
+    .dota { fill: #4493f8; }
+    .doth { fill: #3fb950; }
+  }
+</style>
+<text class="tb" x="20.0" y="30.0">The example treap: a search tree by interval, a heap by priority</text>
+<line class="ln" x1="50.0" y1="153.0" x2="124.0" y2="185.0"/>
+<line class="ln" x1="124.0" y1="219.0" x2="198.0" y2="251.0"/>
+<line class="ln" x1="272.0" y1="87.0" x2="50.0" y2="119.0"/>
+<line class="ln" x1="272.0" y1="87.0" x2="568.0" y2="119.0"/>
+<line class="ln" x1="420.0" y1="219.0" x2="346.0" y2="251.0"/>
+<line class="ln" x1="420.0" y1="219.0" x2="494.0" y2="251.0"/>
+<line class="ln" x1="568.0" y1="153.0" x2="420.0" y2="185.0"/>
+<line class="ln" x1="568.0" y1="153.0" x2="642.0" y2="185.0"/>
+<g>
+<rect class="bx" x="21.0" y="119.0" width="58.0" height="34.0" rx="6"/>
+<text class="tn" x="50.0" y="134.0" text-anchor="middle">0<tspan class="tnh">–30</tspan></text>
+<text class="tx" x="50.0" y="148.0" text-anchor="middle">prio 80</text>
+</g>
+<g>
+<rect class="bx" x="95.0" y="185.0" width="58.0" height="34.0" rx="6"/>
+<text class="tn" x="124.0" y="200.0" text-anchor="middle">5<tspan class="tnh">–20</tspan></text>
+<text class="tx" x="124.0" y="214.0" text-anchor="middle">prio 60</text>
+</g>
+<g>
+<rect class="bx" x="169.0" y="251.0" width="58.0" height="34.0" rx="6"/>
+<text class="tn" x="198.0" y="266.0" text-anchor="middle">10<tspan class="tnh">–15</tspan></text>
+<text class="tx" x="198.0" y="280.0" text-anchor="middle">prio 35</text>
+</g>
+<g>
+<rect class="bxa" x="243.0" y="53.0" width="58.0" height="34.0" rx="6"/>
+<text class="tn" x="272.0" y="68.0" text-anchor="middle">22<tspan class="tnh">–40</tspan></text>
+<text class="tx" x="272.0" y="82.0" text-anchor="middle">prio 90</text>
+</g>
+<g>
+<rect class="bx" x="317.0" y="251.0" width="58.0" height="34.0" rx="6"/>
+<text class="tn" x="346.0" y="266.0" text-anchor="middle">25<tspan class="tnh">–30</tspan></text>
+<text class="tx" x="346.0" y="280.0" text-anchor="middle">prio 30</text>
+</g>
+<g>
+<rect class="bx" x="391.0" y="185.0" width="58.0" height="34.0" rx="6"/>
+<text class="tn" x="420.0" y="200.0" text-anchor="middle">45<tspan class="tnh">–95</tspan></text>
+<text class="tx" x="420.0" y="214.0" text-anchor="middle">prio 50</text>
+</g>
+<g>
+<rect class="bx" x="465.0" y="251.0" width="58.0" height="34.0" rx="6"/>
+<text class="tn" x="494.0" y="266.0" text-anchor="middle">50<tspan class="tnh">–55</tspan></text>
+<text class="tx" x="494.0" y="280.0" text-anchor="middle">prio 20</text>
+</g>
+<g>
+<rect class="bx" x="539.0" y="119.0" width="58.0" height="34.0" rx="6"/>
+<text class="tn" x="568.0" y="134.0" text-anchor="middle">70<tspan class="tnh">–90</tspan></text>
+<text class="tx" x="568.0" y="148.0" text-anchor="middle">prio 70</text>
+</g>
+<g>
+<rect class="bx" x="613.0" y="185.0" width="58.0" height="34.0" rx="6"/>
+<text class="tn" x="642.0" y="200.0" text-anchor="middle">72<tspan class="tnh">–75</tspan></text>
+<text class="tx" x="642.0" y="214.0" text-anchor="middle">prio 40</text>
+</g>
+</svg>

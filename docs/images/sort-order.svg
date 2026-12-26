@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 356" width="760" height="356" role="img" aria-label="The example intervals in sort order">
+<title>The example intervals in sort order</title>
+<style>
+  .t   { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .ts  { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tx  { font: 11px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tn  { font: bold 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tnh { font-weight: normal; fill: #59636e; }
+  .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
+  .th  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
+  .tw  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #9a6700; }
+  .tr  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #cf222e; }
+  .tm  { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; white-space: pre; }
+  .tmd { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln  { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .lnf { stroke: #d0d7de; stroke-width: 1; fill: none; }
+  .ac  { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .ach { stroke: #1a7f37; stroke-width: 2.5; fill: none; }
+  .bx  { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxg { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1; stroke-dasharray: 3 2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .bxr { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.5; }
+  .bxp { fill: #fbefff; stroke: #8250df; stroke-width: 1.5; }
+  .hl  { fill: #fff8c5; stroke: #d4a72c; stroke-width: 1; }
+  .pn  { fill: none; stroke: #d0d7de; stroke-width: 1; }
+  .dot { fill: #59636e; }
+  .dota { fill: #0969da; }
+  .doth { fill: #1a7f37; }
+  .gray { opacity: 0.35; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tn, .tm { fill: #e6edf3; }
+    .ts, .tx, .tmd, .tnh { fill: #9198a1; }
+    .tac { fill: #4493f8; }
+    .th { fill: #3fb950; }
+    .tw { fill: #d29922; }
+    .tr { fill: #f85149; }
+    .ln { stroke: #9198a1; }
+    .lnd { stroke: #6e7681; }
+    .lnf { stroke: #3d444d; }
+    .ac { stroke: #4493f8; }
+    .ach { stroke: #3fb950; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxg { fill: #151b23; stroke: #3d444d; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .bxr { fill: #3c1618; stroke: #f85149; }
+    .bxp { fill: #2e1f4d; stroke: #a371f7; }
+    .hl { fill: #3b2e00; stroke: #9a6700; }
+    .pn { stroke: #3d444d; }
+    .dot { fill: #9198a1; }
+    .dota { fill: #4493f8; }
+    .doth { fill: #3fb950; }
+  }
+</style>
+<text class="tb" x="20.0" y="30.0">The example intervals in sort order: lo ascending, hi descending</text>
+<rect class="bxa" x="150.0" y="53.0" width="170.5" height="18.0" rx="4"/>
+<text class="ts" x="30.0" y="66.0">1.</text>
+<text class="tm" x="140.0" y="66.0" text-anchor="end">[0, 30]</text>
+<rect class="bxa" x="177.5" y="79.0" width="88.0" height="18.0" rx="4"/>
+<text class="ts" x="30.0" y="92.0">2.</text>
+<text class="tm" x="140.0" y="92.0" text-anchor="end">[5, 20]</text>
+<rect class="bxa" x="205.0" y="105.0" width="33.0" height="18.0" rx="4"/>
+<text class="ts" x="30.0" y="118.0">3.</text>
+<text class="tm" x="140.0" y="118.0" text-anchor="end">[10, 15]</text>
+<rect class="bxa" x="271.0" y="131.0" width="104.5" height="18.0" rx="4"/>
+<text class="ts" x="30.0" y="144.0">4.</text>
+<text class="tm" x="140.0" y="144.0" text-anchor="end">[22, 40]</text>
+<rect class="bxa" x="287.5" y="157.0" width="33.0" height="18.0" rx="4"/>
+<text class="ts" x="30.0" y="170.0">5.</text>
+<text class="tm" x="140.0" y="170.0" text-anchor="end">[25, 30]</text>
+<rect class="bxa" x="397.5" y="183.0" width="280.5" height="18.0" rx="4"/>
+<text class="ts" x="30.0" y="196.0">6.</text>
+<text class="tm" x="140.0" y="196.0" text-anchor="end">[45, 95]</text>
+<rect class="bxa" x="425.0" y="209.0" width="33.0" height="18.0" rx="4"/>
+<text class="ts" x="30.0" y="222.0">7.</text>
+<text class="tm" x="140.0" y="222.0" text-anchor="end">[50, 55]</text>
+<rect class="bxa" x="535.0" y="235.0" width="115.5" height="18.0" rx="4"/>
+<text class="ts" x="30.0" y="248.0">8.</text>
+<text class="tm" x="140.0" y="248.0" text-anchor="end">[70, 90]</text>
+<rect class="bxa" x="546.0" y="261.0" width="22.0" height="18.0" rx="4"/>
+<text class="ts" x="30.0" y="274.0">9.</text>
+<text class="tm" x="140.0" y="274.0" text-anchor="end">[72, 75]</text>
+<line class="ln" x1="150.0" y1="298.0" x2="700.0" y2="298.0"/>
+<line class="ln" x1="150.0" y1="294.0" x2="150.0" y2="302.0"/>
+<text class="ts" x="150.0" y="316.0" text-anchor="middle">0</text>
+<line class="ln" x1="260.0" y1="294.0" x2="260.0" y2="302.0"/>
+<text class="ts" x="260.0" y="316.0" text-anchor="middle">20</text>
+<line class="ln" x1="370.0" y1="294.0" x2="370.0" y2="302.0"/>
+<text class="ts" x="370.0" y="316.0" text-anchor="middle">40</text>
+<line class="ln" x1="480.0" y1="294.0" x2="480.0" y2="302.0"/>
+<text class="ts" x="480.0" y="316.0" text-anchor="middle">60</text>
+<line class="ln" x1="590.0" y1="294.0" x2="590.0" y2="302.0"/>
+<text class="ts" x="590.0" y="316.0" text-anchor="middle">80</text>
+<line class="ln" x1="700.0" y1="294.0" x2="700.0" y2="302.0"/>
+<text class="ts" x="700.0" y="316.0" text-anchor="middle">100</text>
+<text class="ts" x="20.0" y="344.0">An interval comes before the intervals it covers: [0, 30] before [5, 20] before [10, 15].</text>
+</svg>

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 434" width="760" height="434" role="img" aria-label="Prefixes nest, ranges overlap">
+<title>Prefixes nest, ranges overlap</title>
+<style>
+  .t   { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .ts  { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tx  { font: 11px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tn  { font: bold 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tnh { font-weight: normal; fill: #59636e; }
+  .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
+  .th  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
+  .tw  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #9a6700; }
+  .tr  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #cf222e; }
+  .tm  { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; white-space: pre; }
+  .tmd { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln  { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .lnf { stroke: #d0d7de; stroke-width: 1; fill: none; }
+  .ac  { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .ach { stroke: #1a7f37; stroke-width: 2.5; fill: none; }
+  .bx  { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxg { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1; stroke-dasharray: 3 2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .bxr { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.5; }
+  .bxp { fill: #fbefff; stroke: #8250df; stroke-width: 1.5; }
+  .hl  { fill: #fff8c5; stroke: #d4a72c; stroke-width: 1; }
+  .pn  { fill: none; stroke: #d0d7de; stroke-width: 1; }
+  .dot { fill: #59636e; }
+  .dota { fill: #0969da; }
+  .doth { fill: #1a7f37; }
+  .gray { opacity: 0.35; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tn, .tm { fill: #e6edf3; }
+    .ts, .tx, .tmd, .tnh { fill: #9198a1; }
+    .tac { fill: #4493f8; }
+    .th { fill: #3fb950; }
+    .tw { fill: #d29922; }
+    .tr { fill: #f85149; }
+    .ln { stroke: #9198a1; }
+    .lnd { stroke: #6e7681; }
+    .lnf { stroke: #3d444d; }
+    .ac { stroke: #4493f8; }
+    .ach { stroke: #3fb950; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxg { fill: #151b23; stroke: #3d444d; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .bxr { fill: #3c1618; stroke: #f85149; }
+    .bxp { fill: #2e1f4d; stroke: #a371f7; }
+    .hl { fill: #3b2e00; stroke: #9a6700; }
+    .pn { stroke: #3d444d; }
+    .dot { fill: #9198a1; }
+    .dota { fill: #4493f8; }
+    .doth { fill: #3fb950; }
+  }
+</style>
+<text class="tb" x="20.0" y="30.0">Prefixes nest</text>
+<rect class="bxa" x="150.0" y="47.0" width="550.0" height="18.0" rx="4"/>
+<text class="ts" x="140.0" y="60.0" text-anchor="end">10.0.0.0/24</text>
+<rect class="bxa" x="150.0" y="73.0" width="275.0" height="18.0" rx="4"/>
+<text class="ts" x="140.0" y="86.0" text-anchor="end">10.0.0.0/25</text>
+<rect class="bxa" x="287.5" y="99.0" width="68.8" height="18.0" rx="4"/>
+<text class="ts" x="140.0" y="112.0" text-anchor="end">10.0.0.64/27</text>
+<rect class="bxa" x="425.0" y="125.0" width="137.5" height="18.0" rx="4"/>
+<text class="ts" x="140.0" y="138.0" text-anchor="end">10.0.0.128/26</text>
+<rect class="bxa" x="459.4" y="151.0" width="34.4" height="18.0" rx="4"/>
+<text class="ts" x="140.0" y="164.0" text-anchor="end">10.0.0.144/28</text>
+<line class="ln" x1="150.0" y1="188.0" x2="700.0" y2="188.0"/>
+<line class="ln" x1="150.0" y1="184.0" x2="150.0" y2="192.0"/>
+<text class="ts" x="150.0" y="206.0" text-anchor="middle">10.0.0.0</text>
+<line class="ln" x1="287.5" y1="184.0" x2="287.5" y2="192.0"/>
+<text class="ts" x="287.5" y="206.0" text-anchor="middle">10.0.0.64</text>
+<line class="ln" x1="425.0" y1="184.0" x2="425.0" y2="192.0"/>
+<text class="ts" x="425.0" y="206.0" text-anchor="middle">10.0.0.128</text>
+<line class="ln" x1="562.5" y1="184.0" x2="562.5" y2="192.0"/>
+<text class="ts" x="562.5" y="206.0" text-anchor="middle">10.0.0.192</text>
+<line class="ln" x1="700.0" y1="184.0" x2="700.0" y2="192.0"/>
+<text class="ts" x="700.0" y="206.0" text-anchor="middle"></text>
+<text class="tb" x="20.0" y="242.0">Ranges overlap</text>
+<rect class="bxw" x="156.4" y="259.0" width="32.2" height="18.0" rx="4"/>
+<text class="ts" x="140.0" y="272.0" text-anchor="end">build servers</text>
+<rect class="bxw" x="171.5" y="285.0" width="66.6" height="18.0" rx="4"/>
+<text class="ts" x="140.0" y="298.0" text-anchor="end">monitoring</text>
+<rect class="bxw" x="364.8" y="311.0" width="214.8" height="18.0" rx="4"/>
+<text class="ts" x="140.0" y="324.0" text-anchor="end">DHCP pool</text>
+<rect class="bxw" x="472.3" y="337.0" width="217.0" height="18.0" rx="4"/>
+<text class="ts" x="140.0" y="350.0" text-anchor="end">printers</text>
+<line class="ln" x1="150.0" y1="374.0" x2="700.0" y2="374.0"/>
+<line class="ln" x1="150.0" y1="370.0" x2="150.0" y2="378.0"/>
+<text class="ts" x="150.0" y="392.0" text-anchor="middle">10.0.0.0</text>
+<line class="ln" x1="287.5" y1="370.0" x2="287.5" y2="378.0"/>
+<text class="ts" x="287.5" y="392.0" text-anchor="middle">10.0.0.64</text>
+<line class="ln" x1="425.0" y1="370.0" x2="425.0" y2="378.0"/>
+<text class="ts" x="425.0" y="392.0" text-anchor="middle">10.0.0.128</text>
+<line class="ln" x1="562.5" y1="370.0" x2="562.5" y2="378.0"/>
+<text class="ts" x="562.5" y="392.0" text-anchor="middle">10.0.0.192</text>
+<line class="ln" x1="700.0" y1="370.0" x2="700.0" y2="378.0"/>
+<text class="ts" x="700.0" y="392.0" text-anchor="middle"></text>
+<text class="ts" x="20.0" y="422.0">Two prefixes are disjoint or one contains the other. Two ranges can overlap in part.</text>
+</svg>
