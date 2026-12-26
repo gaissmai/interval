@@ -226,7 +226,8 @@ func dedent(lines []string) []string {
 // that are not part of one tree:
 //
 //   - a node with two parents (for a moment, in join) is placed under
-//     the parent whose pointer is new in this frame;
+//     the parent whose pointer is new, and stays there while no pointer
+//     to it changes;
 //   - the root of a detached subtree stays on its level of the frame
 //     before, so it doesn't jump while the algorithm works elsewhere;
 //   - in a frame with a result, and for a node just taken from the
@@ -249,6 +250,7 @@ func layout(t *trace, dy int) ([]string, []map[string]xy) {
 
 	var pos []map[string]xy
 	prevY, prevParent, prevPark := map[string]int{}, map[string]string{}, map[string]bool{}
+	prevParents := map[string][]string{} // all parents, not only the one chosen
 	for _, f := range t.Frames {
 		// the parents of every node; children keeps their first appearance,
 		// as the order of a map is random
@@ -264,22 +266,23 @@ func layout(t *trace, dy int) ([]string, []map[string]xy) {
 				}
 			}
 		}
-		// one parent per node for the layout: with two parents, the new
-		// one; the old pointer then stretches to the node's new place
+		// one parent per node for the layout: with two parents, the one
+		// whose pointer is new in this frame; the old pointer then
+		// stretches to the node's new place. If no pointer is new, the
+		// node stays under the parent of the frame before.
 		parent := map[string]string{}
 		kids := map[string][]string{}
 		for _, c := range children {
 			ps := parents[c]
-			var nw []string
-			for _, p := range ps {
-				if p != prevParent[c] {
-					nw = append(nw, p)
-				}
+			parent[c] = ps[0]
+			if slices.Contains(ps, prevParent[c]) {
+				parent[c] = prevParent[c]
 			}
-			if len(ps) > 1 && len(nw) > 0 {
-				parent[c] = nw[0]
-			} else {
-				parent[c] = ps[0]
+			for _, p := range ps {
+				if !slices.Contains(prevParents[c], p) {
+					parent[c] = p
+					break
+				}
 			}
 			kids[parent[c]] = append(kids[parent[c]], c)
 		}
@@ -336,6 +339,7 @@ func layout(t *trace, dy int) ([]string, []map[string]xy) {
 		}
 		pos = append(pos, fp)
 		prevY, prevParent, prevPark = y, parent, park
+		prevParents = parents
 	}
 	return ids, pos
 }
@@ -401,13 +405,15 @@ func (tl timeline) smooth(values []string) (string, string, string) {
 
 // discrete returns keyTimes and values for an attribute that jumps:
 // values[i] takes effect when the move into frame i starts, so a node
-// changes its color while it moves, not after.
+// changes its color while it moves, not after. The same holds for the
+// move back: values[0] takes effect when it starts.
 func (tl timeline) discrete(values []string) (string, string) {
 	kt := []float64{0}
 	for i := 1; i < tl.n; i++ {
 		kt = append(kt, tl.start[i]-move)
 	}
-	return tl.keyTimes(kt), strings.Join(values, ";")
+	kt = append(kt, tl.dur-move)
+	return tl.keyTimes(kt), strings.Join(append(slices.Clone(values), values[0]), ";")
 }
 
 // ---- drawing ----

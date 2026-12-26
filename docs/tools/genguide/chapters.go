@@ -523,13 +523,8 @@ func chapter9(persist string) {
 	b := []string{text(20, 30, "A persistent insert of [60, 65] copies one path", "tb", "")}
 
 	b = append(b, text(20, 62, "old version", "ts", ""))
-	var oOld []string
-	for _, i := range oNew {
-		if _, ok := nOld[i]; ok {
-			oOld = append(oOld, i)
-		}
-	}
-	els, _ := drawTreap(d.Old.Root, nOld, oOld, X0, 90, DX, 58, treapStyle{nw: 52, sub: prio})
+	// oNew, not the order of the old version: it leaves a gap for the new node
+	els, _ := drawTreap(d.Old.Root, nOld, oNew, X0, 90, DX, 58, treapStyle{nw: 52, sub: prio})
 	b = append(b, els...)
 
 	const Y1 = 90 + 58*4 + 50
