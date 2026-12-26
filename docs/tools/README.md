@@ -27,13 +27,16 @@ standard library.
   number of steps in the trace. Links to other chapters are written with
   `.md`, as in the pages: `[chapter 4](Treaps.md)`.
 
+`docs/javascripts/steps.js` makes one figure of the steps in the browser,
+with the buttons Back and Next. It needs nothing but the page: without
+JavaScript the steps are a list.
+
 The files of `genguide` (`doc.go` describes in detail how they work
 together, also readable with `go doc -all ./tools/genguide` in `docs/`):
 
 - `main.go`: the order of work, the generated parts of the pages, the
   file helpers.
-- `stepper.go`: an algorithm drawn from a trace, the animation with the
-  code panel, and one picture per step.
+- `stepper.go`: an algorithm drawn from a trace, one picture per step.
 - `svg.go`: the style and small drawing helpers.
 - `chapters.go`: the static pictures of chapters 1 to 5 and 9.
 

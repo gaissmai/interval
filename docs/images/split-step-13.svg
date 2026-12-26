@@ -57,22 +57,24 @@
     .doth { fill: #3fb950; }
   }
 </style>
-<line class="ln" x1="40.0" y1="141.0" x2="102.0" y2="171.0" opacity="1"></line>
-<line class="ln" x1="102.0" y1="205.0" x2="164.0" y2="235.0" opacity="1"></line>
-<line class="ln" x1="226.0" y1="77.0" x2="40.0" y2="107.0" opacity="1"></line>
-<line class="ln" x1="226.0" y1="77.0" x2="288.0" y2="107.0" opacity="1"></line>
-<line class="ln" x1="514.0" y1="77.0" x2="452.0" y2="107.0" opacity="1"></line>
-<line class="ln" x1="514.0" y1="77.0" x2="576.0" y2="107.0" opacity="1"></line>
-<g transform="translate(40.0,124.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">0<tspan class="tnh">–30</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 30</text></g>
-<g transform="translate(102.0,188.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">5<tspan class="tnh">–20</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 20</text></g>
-<g transform="translate(164.0,252.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">10<tspan class="tnh">–15</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 15</text></g>
-<g transform="translate(226.0,60.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">22<tspan class="tnh">–40</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 40</text></g>
-<g transform="translate(288.0,124.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">25<tspan class="tnh">–30</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 30</text></g>
-<g transform="translate(370.0,60.0)"><rect class="bxh" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">45<tspan class="tnh">–95</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 95</text></g>
-<g transform="translate(452.0,124.0)"><rect class="bxw" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">50<tspan class="tnh">–55</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 55</text></g>
-<g transform="translate(514.0,60.0)"><rect class="bxw" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">70<tspan class="tnh">–90</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 90</text></g>
-<g transform="translate(576.0,124.0)"><rect class="bxw" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">72<tspan class="tnh">–75</tspan></text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 75</text></g>
-<g opacity="1"><text class="tb" x="226.0" y="33.0" text-anchor="middle">left</text><text class="tb" x="370.0" y="33.0" text-anchor="middle">mid</text><text class="tb" x="514.0" y="33.0" text-anchor="middle">right</text></g>
+<line class="ln" data-from="0,30" data-to="5,20" x1="40.0" y1="141.0" x2="102.0" y2="171.0"/>
+<line class="ln" data-from="5,20" data-to="10,15" x1="102.0" y1="205.0" x2="164.0" y2="235.0"/>
+<line class="ln" data-from="22,40" data-to="0,30" x1="226.0" y1="77.0" x2="40.0" y2="107.0"/>
+<line class="ln" data-from="22,40" data-to="25,30" x1="226.0" y1="77.0" x2="288.0" y2="107.0"/>
+<line class="ln" data-from="70,90" data-to="50,55" x1="514.0" y1="77.0" x2="452.0" y2="107.0"/>
+<line class="ln" data-from="70,90" data-to="72,75" x1="514.0" y1="77.0" x2="576.0" y2="107.0"/>
+<g data-id="0,30" transform="translate(40.0,124.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6"/><text class="tn" x="0" y="-2" text-anchor="middle">0<tspan class="tnh">–30</tspan></text><text class="tx" x="0" y="12" text-anchor="middle">maxHi 30</text></g>
+<g data-id="5,20" transform="translate(102.0,188.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6"/><text class="tn" x="0" y="-2" text-anchor="middle">5<tspan class="tnh">–20</tspan></text><text class="tx" x="0" y="12" text-anchor="middle">maxHi 20</text></g>
+<g data-id="10,15" transform="translate(164.0,252.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6"/><text class="tn" x="0" y="-2" text-anchor="middle">10<tspan class="tnh">–15</tspan></text><text class="tx" x="0" y="12" text-anchor="middle">maxHi 15</text></g>
+<g data-id="22,40" transform="translate(226.0,60.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6"/><text class="tn" x="0" y="-2" text-anchor="middle">22<tspan class="tnh">–40</tspan></text><text class="tx" x="0" y="12" text-anchor="middle">maxHi 40</text></g>
+<g data-id="25,30" transform="translate(288.0,124.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6"/><text class="tn" x="0" y="-2" text-anchor="middle">25<tspan class="tnh">–30</tspan></text><text class="tx" x="0" y="12" text-anchor="middle">maxHi 30</text></g>
+<g data-id="45,95" transform="translate(370.0,60.0)"><rect class="bxh" x="-27.0" y="-17.0" width="54" height="34" rx="6"/><text class="tn" x="0" y="-2" text-anchor="middle">45<tspan class="tnh">–95</tspan></text><text class="tx" x="0" y="12" text-anchor="middle">maxHi 95</text></g>
+<g data-id="50,55" transform="translate(452.0,124.0)"><rect class="bxw" x="-27.0" y="-17.0" width="54" height="34" rx="6"/><text class="tn" x="0" y="-2" text-anchor="middle">50<tspan class="tnh">–55</tspan></text><text class="tx" x="0" y="12" text-anchor="middle">maxHi 55</text></g>
+<g data-id="70,90" transform="translate(514.0,60.0)"><rect class="bxw" x="-27.0" y="-17.0" width="54" height="34" rx="6"/><text class="tn" x="0" y="-2" text-anchor="middle">70<tspan class="tnh">–90</tspan></text><text class="tx" x="0" y="12" text-anchor="middle">maxHi 90</text></g>
+<g data-id="72,75" transform="translate(576.0,124.0)"><rect class="bxw" x="-27.0" y="-17.0" width="54" height="34" rx="6"/><text class="tn" x="0" y="-2" text-anchor="middle">72<tspan class="tnh">–75</tspan></text><text class="tx" x="0" y="12" text-anchor="middle">maxHi 75</text></g>
+<text class="tb" x="226.0" y="33.0" text-anchor="middle">left</text>
+<text class="tb" x="370.0" y="33.0" text-anchor="middle">mid</text>
+<text class="tb" x="514.0" y="33.0" text-anchor="middle">right</text>
 <rect class="bxa" x="20" y="398" width="14" height="14" rx="3"/>
 <text class="ts" x="40" y="410">before the key</text>
 <rect class="bxh" x="144" y="398" width="14" height="14" rx="3"/>

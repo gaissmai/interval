@@ -43,3 +43,129 @@ code, kbd, pre {
 .md-typeset table:not([class]) tbody tr:nth-child(even) {
   background-color: rgba(128, 128, 128, 0.12);
 }
+
+/* The steps of an algorithm, see javascripts/steps.js. The script adds the
+   class live. Without it, and on paper, the steps are a list. */
+
+.steps .panel,
+.steps .buttons,
+.steps .picture {
+  display: none;
+}
+
+@media screen {
+  .steps.live {
+    --text: #1f2328;
+    --gray: #8c959f;
+    --gray-bg: #f6f8fa;
+    --blue: #0969da;
+    --blue-bg: #ddf4ff;
+    --yellow-bg: #fff8c5;
+  }
+
+  .steps.live .buttons {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1rem 0;
+  }
+
+  .steps.live button {
+    font: inherit;
+    min-width: 3.6rem;
+    padding: 0.2rem 0.6rem;
+    color: var(--text);
+    background: var(--gray-bg);
+    border: 1px solid var(--gray);
+    border-radius: 0.2rem;
+    cursor: pointer;
+  }
+
+  .steps.live button:nth-child(2) {
+    background: var(--blue-bg);
+    border-color: var(--blue);
+  }
+
+  .steps.live button[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  /* all texts in the same place: the longest one makes the height, and the
+     picture below doesn't jump */
+  .steps.live .texts {
+    display: grid;
+  }
+
+  .steps.live [data-lines] {
+    grid-area: 1 / 1;
+    min-width: 0;
+    visibility: hidden;
+  }
+
+  .steps.live [data-lines].now {
+    visibility: visible;
+  }
+
+  .steps.live [data-lines] h3 {
+    margin: 0;
+    font-size: inherit;
+    font-weight: bold;
+  }
+
+  /* the figure has its own picture and code */
+  .steps.live [data-lines] :is(p:has(> img), .highlight) {
+    display: none;
+  }
+
+  .steps.live .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .steps.live :is(.panel, .picture) {
+    display: block;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .steps.live .panel pre {
+    margin: 0;
+  }
+
+  .steps.live .panel code {
+    font-size: 0.575rem;
+    line-height: 1.5;
+    background-image: linear-gradient(var(--yellow-bg), var(--yellow-bg));
+    background-origin: content-box;
+    background-repeat: no-repeat;
+    background-size: 100% calc(var(--count) * 1.5em);
+    background-position: 0 calc(var(--first) * 1.5em);
+    transition: background-size 0.3s, background-position 0.3s;
+  }
+}
+
+@media screen and (max-width: 60em) {
+  .steps.live .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  .steps.live {
+    --text: #e6edf3;
+    --gray: #6e7681;
+    --gray-bg: #151b23;
+    --blue: #4493f8;
+    --blue-bg: #0d2a4a;
+    --yellow-bg: #3b2e00;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps.live .panel code {
+    transition: none;
+  }
+}

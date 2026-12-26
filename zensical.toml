@@ -11,6 +11,7 @@ site_name = "interval"
 site_url = "https://gaissmai.github.io/interval/"
 repo_url = "https://github.com/gaissmai/interval"
 extra_css = ["stylesheets/extra.css"]
+extra_javascript = ["javascripts/steps.js"]
 # not pages: docs/go.mod keeps docs/ out of the module zip, docs/tools/
 # holds the generator of the pictures
 exclude_docs = """

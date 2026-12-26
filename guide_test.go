@@ -156,7 +156,7 @@ type guideFrame struct {
 	Ptr     map[string][2]string `json:"ptr"`     // left and right child per node
 	MaxHi   map[string]uint64    `json:"maxhi"`   // maxHi per node
 	Color   map[string]string    `json:"color"`   // color per node
-	Caption string               `json:"caption"` // one line for the animation
+	Caption string               `json:"caption"` // one line about the step
 	Result  [][2]string          `json:"result,omitempty"`
 	Park    []string             `json:"park,omitempty"` // nodes drawn below the treap
 

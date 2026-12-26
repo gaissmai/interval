@@ -43,7 +43,7 @@ its side as its new child.
 %%
 [70, 90] takes the right part
 Back in the call on <code>[<b>70</b>, 90]</code>, which sorts after the key: the part after
-the key, <code>[<b>50</b>, 55]</code>, becomes its new left child, the pointer slides from
+the key, <code>[<b>50</b>, 55]</code>, becomes its new left child, the pointer moves from
 <code>[<b>45</b>, 95]</code> to <code>[<b>50</b>, 55]</code>. The `maxHi` of <code>[<b>70</b>, 90]</code> still says 95, the `hi`
 of the key, which is no longer below it.
 %%

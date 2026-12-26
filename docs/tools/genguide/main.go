@@ -86,10 +86,11 @@ func replaceBlock(page, name, content string) {
 
 // algorithm generates everything for one traced function fn of gofile:
 //
-//   - images/FN.svg, the animation with the code panel;
 //   - images/FN-step-NN.svg, one picture per frame;
-//   - the part "FN steps" of page: per step a heading, the picture, the
-//     code excerpt that runs in this step, and the text from steps/FN.md;
+//   - the part "FN steps" of page: the code for the code panel, and per
+//     step a heading, the picture, the code excerpt that runs in this step,
+//     and the text from steps/FN.md. docs/javascripts/steps.js makes one
+//     figure of them, data-lines are the lines to highlight in the panel;
 //   - the part "FN code" of page: the full source with its doc comment.
 //
 // The number of text blocks in steps/FN.md must match the number of
@@ -99,26 +100,32 @@ func algorithm(fn, gofile, page string) {
 	full := funcSource(filepath.Join(src, gofile), fn)
 	code := panelCode(full)
 
-	save(filepath.Join(images, fn+".svg"), animation(t, code))
-
 	texts := strings.Split(readFile(filepath.Join(steps, fn+".md")), "\n%%\n")
 	if len(texts) != len(t.Frames) {
 		fatal(fmt.Sprintf("%s: %d steps in the trace, %d texts in docs/tools/steps/%s.md", fn, len(t.Frames), len(texts), fn))
 	}
 
-	var md []string
+	md := []string{
+		"<div class=\"steps\" markdown>\n",
+		"<div class=\"panel\" markdown>\n",
+		"```go\n" + strings.Join(code, "\n") + "\n```\n",
+		"</div>\n",
+	}
 	for i, f := range t.Frames {
 		name := fmt.Sprintf("%s-step-%02d.svg", fn, i+1)
 		save(filepath.Join(images, name), stepPicture(t, i))
 		// the first line of a block is the heading, the rest the text
 		head, body, _ := strings.Cut(strings.TrimSpace(texts[i]), "\n")
+		first, last := findLines(code, f.Lines[0])
+		md = append(md, fmt.Sprintf("<div data-lines=\"%d-%d\" markdown>\n", first+1, last+1))
 		md = append(md, fmt.Sprintf("### Step %d: %s\n", i+1, strings.TrimSpace(head)))
-		md = append(md, fmt.Sprintf("![%s, step %d](images/%s)\n", fn, i+1, name))
+		md = append(md, fmt.Sprintf("![%s](images/%s)\n", f.Caption, name))
 		if excerpt := stepCode(code, f); excerpt != "" {
 			md = append(md, "```go\n"+excerpt+"\n```\n")
 		}
-		md = append(md, strings.TrimSpace(body)+"\n")
+		md = append(md, strings.TrimSpace(body)+"\n", "</div>\n")
 	}
+	md = append(md, "</div>")
 	replaceBlock(page, fn+" steps", strings.Join(md, "\n"))
 	replaceBlock(page, fn+" code", "```go\n"+strings.Join(full, "\n")+"\n```")
 }
