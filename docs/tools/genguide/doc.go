@@ -3,19 +3,18 @@
 //
 // # Usage
 //
-// From docs/, which has its own go.mod:
+// In the top directory of interval:
 //
-//	go run ./tools/genguide JSONDIR REPODIR
+//	go generate
 //
-// JSONDIR holds the JSON files written by guide_test.go, REPODIR is the
-// interval repository, so .. from docs/. See docs/tools/README.md for the
-// whole workflow.
+// It runs genguide in docs/, which has its own go.mod, see the go:generate
+// line in guide_test.go. genguide has no arguments.
 //
 // # Input and output
 //
 // genguide reads three kinds of input:
 //
-//   - the JSON files of guide_test.go: the example treap (example.json),
+//   - the JSON files of guide_test.go, which it runs first: the example treap (example.json),
 //     one trace per algorithm (split.json, join.json, lookup.json,
 //     build.json), the old and new version of a persistent insert
 //     (persist.json) and the output of dump (dump.json);

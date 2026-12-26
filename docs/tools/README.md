@@ -11,8 +11,8 @@ standard library.
   checks that its copy gives the same result as the real algorithm. The
   steps in between are not compared: after a change in `split`, `join`,
   `lookup` or `build` compare the copy with it, and run the generator.
-  The checks run with every `go test`. With `GUIDE_OUT` set, the tests
-  also write the treaps and traces as JSON into that directory.
+  The checks run with every `go test`. For `genguide` the tests also write
+  the treaps and traces as JSON.
   It is the one part outside `docs/`: as `package interval` it needs the
   unexported parts of the package, and Go shows them only to files in the
   same directory.
@@ -41,17 +41,19 @@ together, also readable with `go doc -all ./tools/genguide` in `docs/`):
 - `svg.go`: the style and small drawing helpers.
 - `chapters.go`: the static pictures of chapters 1 to 5 and 9.
 
-From the top directory of interval:
+To generate all of it anew, in the top directory of interval:
 
 ```sh
-mkdir -p /tmp/guide
-GUIDE_OUT=/tmp/guide go test -count=1 -run TestGuide .  # -count=1: a cached test writes no files
-(cd docs && go run ./tools/genguide /tmp/guide ..)
+go generate
+git diff docs
 ```
 
+If `git diff` shows nothing, the guide fits the code. This is needed after
+a change in a function that the guide shows, also in its comments, in the
+texts of the steps, in `guide_test.go` or in `genguide`.
+
 Everything for the guide lives in `docs/`, the generator included.
-`docs/go.mod` keeps it out of the module zip of interval, so `genguide`
-is run from `docs/`. `exclude_docs` in `zensical.toml` keeps `docs/tools/`
+`docs/go.mod` keeps it out of the module zip of interval. `exclude_docs` in `zensical.toml` keeps `docs/tools/`
 off the published site.
 
 In the chapters about the order of the tree (3, 4, 6 and 8, with

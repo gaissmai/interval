@@ -4,27 +4,29 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 )
 
-// The directories: data holds the JSON files, src is the interval
-// repository, docs the guide in it, images its pictures and steps the
-// texts of the steps. They are set once in main and read by all
-// generators.
-var data, src, docs, images, steps string //nolint:gochecknoglobals // set once in main
+// The directories, seen from docs/, where genguide runs: src is the interval
+// repository, docs the guide, images its pictures and steps the texts of the
+// steps.
+const (
+	src    = ".."
+	docs   = "."
+	images = "images"
+	steps  = "tools/steps"
+)
 
-// main runs all generators. Each call names the function of interval,
+// data is the directory with the JSON files, set once in main.
+var data string //nolint:gochecknoglobals // set once in main
+
+// main exports the JSON files and runs all generators. Each call names the function of interval,
 // the Go file it lives in, and the page that shows it. The generators
 // are independent of each other; the order only groups them by page.
 func main() {
-	if len(os.Args) != 3 {
-		fatal("usage: genguide JSONDIR REPODIR")
-	}
-	data, src = os.Args[1], os.Args[2]
-	docs = filepath.Join(src, "docs")
-	images = filepath.Join(docs, "images")
-	steps = filepath.Join(docs, "tools", "steps")
+	data = export()
 
 	// chapter 6: split and join step by step, the functions built on them
 	algorithm("split", "write.go", "Split-and-Join.md")
@@ -58,6 +60,28 @@ func main() {
 	chapters1to4(filepath.Join(data, "example.json"))
 	chapter5(filepath.Join(data, "example.json"))
 	chapter9(filepath.Join(data, "persist.json"))
+
+	if err := os.RemoveAll(data); err != nil {
+		fatal(err)
+	}
+}
+
+// export runs the tests in guide_test.go, which write the example treaps
+// and the traces of the algorithms as JSON into a new temporary directory,
+// and returns the directory.
+func export() string {
+	dir, err := os.MkdirTemp("", "genguide")
+	if err != nil {
+		fatal(err)
+	}
+	// -count=1: a cached test writes no files
+	cmd := exec.Command("go", "test", "-count=1", "-run", "TestGuide", ".")
+	cmd.Dir = src
+	cmd.Env = append(os.Environ(), "GUIDE_OUT="+dir)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		fatal(string(out), err)
+	}
+	return dir
 }
 
 // readFile returns the content of a file; it stops the program on error.
