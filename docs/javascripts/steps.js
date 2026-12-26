@@ -42,27 +42,31 @@
       const from = nodes.get(line.dataset.from);
       const to = nodes.get(line.dataset.to);
       // an edge starts below its parent and ends above the child
-      return { line, from, to, below: line.getAttribute("y1") - from.y, above: line.getAttribute("y2") - to.y };
+      return { line, below: line.getAttribute("y1") - from.y, above: line.getAttribute("y2") - to.y };
     });
     return { svg, nodes, edges };
   }
 
-  // place puts the nodes of a picture on the way from their places in the
-  // picture before, t = 0, to their own, t = 1. The edges follow the nodes.
+  // place puts the nodes of a picture on the way from where they were on the
+  // screen before, t = 0, to their own places, t = 1. The edges follow the
+  // nodes. It returns where the nodes are now, by id.
   function place({ nodes, edges }, before, t) {
     const at = new Map();
     for (const [id, node] of nodes) {
-      const old = before?.nodes.get(id) || node;
+      const old = before.get(id) || node;
       const p = { x: old.x + (node.x - old.x) * t, y: old.y + (node.y - old.y) * t };
       node.g.setAttribute("transform", `translate(${p.x},${p.y})`);
-      at.set(node, p);
+      at.set(id, p);
     }
-    for (const { line, from, to, below, above } of edges) {
-      line.setAttribute("x1", at.get(from).x);
-      line.setAttribute("y1", at.get(from).y + below);
-      line.setAttribute("x2", at.get(to).x);
-      line.setAttribute("y2", at.get(to).y + above);
+    for (const { line, below, above } of edges) {
+      const from = at.get(line.dataset.from);
+      const to = at.get(line.dataset.to);
+      line.setAttribute("x1", from.x);
+      line.setAttribute("y1", from.y + below);
+      line.setAttribute("x2", to.x);
+      line.setAttribute("y2", to.y + above);
     }
+    return at;
   }
 
   function figure(div) {
@@ -72,7 +76,7 @@
     // null for a picture that can't be loaded
     const pictures = steps.map((step) => load(step.querySelector("img")).catch(() => null));
     let pos = 0;
-    let shown = null; // the picture in the page
+    let places = new Map(); // where the nodes are on the screen, by id
     let timer = 0;
 
     // The style of the svg must not reach the page, hence the shadow. A narrow
@@ -84,20 +88,24 @@
     // draw shows the picture of the current step, coming from the one before
     async function draw() {
       const now = pos;
+      // no picture beside the text of another step; if the next one is
+      // loaded already, this is never seen
+      picture.style.visibility = "hidden";
       const next = await pictures[now];
       if (now !== pos) return; // clicked again while loading
+      picture.style.visibility = "";
 
       cancelAnimationFrame(timer);
-      const before = shown;
-      shown = next;
+      const before = places; // also if they are still on the way
       if (!next) {
+        places = new Map();
         root.replaceChildren(style, steps[now].querySelector("img").cloneNode());
         return;
       }
       const start = performance.now();
       (function frame() {
-        const t = before && !calm.matches ? Math.min((performance.now() - start) / 500, 1) : 1;
-        place(next, before, t * t * (3 - 2 * t));
+        const t = calm.matches ? 1 : Math.min((performance.now() - start) / 500, 1);
+        places = place(next, before, t * t * (3 - 2 * t));
         if (t < 1) timer = requestAnimationFrame(frame);
       })();
       root.replaceChildren(style, next.svg);
