@@ -78,6 +78,7 @@
     let pos = 0;
     let places = new Map(); // where the nodes are on the screen, by id
     let timer = 0;
+    let calls = 0; // of draw, only the last one may go on
 
     // The style of the svg must not reach the page, hence the shadow. A narrow
     // screen scrolls the picture, smaller the labels can't be read.
@@ -87,19 +88,20 @@
 
     // draw shows the picture of the current step, coming from the one before
     async function draw() {
-      const now = pos;
+      const step = pos;
+      const call = ++calls;
+      cancelAnimationFrame(timer); // the nodes stop where they are
       // no picture beside the text of another step; if the next one is
       // loaded already, this is never seen
       picture.style.visibility = "hidden";
-      const next = await pictures[now];
-      if (now !== pos) return; // clicked again while loading
+      const next = await pictures[step];
+      if (call !== calls) return; // clicked again while loading
       picture.style.visibility = "";
 
-      cancelAnimationFrame(timer);
-      const before = places; // also if they are still on the way
+      const before = places;
       if (!next) {
         places = new Map();
-        root.replaceChildren(style, steps[now].querySelector("img").cloneNode());
+        root.replaceChildren(style, steps[step].querySelector("img").cloneNode());
         return;
       }
       const start = performance.now();
