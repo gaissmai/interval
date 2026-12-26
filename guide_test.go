@@ -2,16 +2,14 @@ package interval
 
 // The pictures of the guide in docs/ are drawn from the real code: this
 // file exports the example treaps and the traces of the algorithms as
-// JSON, and docs/tools/genguide renders them, see docs/tools/README.md:
+// JSON, and docs/tools/genguide renders them, see docs/tools/README.md.
+// All of it is done by
 //
-//	mkdir -p /tmp/guide
-//	GUIDE_OUT=/tmp/guide go test -count=1 -run TestGuide .
-//	(cd docs && go run ./tools/genguide /tmp/guide ..)
+//	go generate
 //
-// A cached test writes no files, hence -count=1.
-//
-// Without GUIDE_OUT the tests still run their checks and skip only the
-// export, so every go test notices if a copy gives another result.
+// genguide runs these tests and sets GUIDE_OUT to the directory for the
+// JSON files. Without GUIDE_OUT the tests still run their checks and skip
+// only the export, so every go test notices if a copy gives another result.
 //
 // The treaps are built by the real insert, with fixed priorities instead
 // of the hashes, so the pictures don't depend on the random seed.
@@ -21,6 +19,8 @@ package interval
 // real algorithm: the same treaps, for lookup the same node. The steps in
 // between are not compared. After a change in split, join, lookup or build
 // compare the copy with it, and generate the pictures and pages anew.
+
+//go:generate go -C docs run ./tools/genguide
 
 import (
 	"encoding/json"
