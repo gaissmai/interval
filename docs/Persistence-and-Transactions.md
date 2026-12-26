@@ -7,7 +7,7 @@
 > single writer publishes each new version. The algorithms are the same
 > for in place and persistent updates, only a small `writer` decides
 > whether a node is changed or copied first. A transaction batches many
-> updates and copies every node at most once.
+> updates: once it has copied a node, it goes on with its copy.
 
 ## Readers and a writer
 
@@ -119,9 +119,10 @@ previous update has just copied the same nodes and nobody will ever see
 that intermediate version. A burst of updates, like the reload of an ACL,
 copies the same upper levels of the tree again and again.
 
-A **transaction** copies every node at most once. It keeps a set of the
-nodes it owns: the copies it made and the nodes it created. A node it owns
-belongs to no published version, so it can be changed in place:
+A **transaction** copies a node only for the first change, and then goes on
+with its copy. It keeps a set of the nodes it owns: the copies it made and
+the nodes it created. A node it owns belongs to no published version, so it
+can be changed in place:
 
 ```go
 tx := current.Load().Txn()

@@ -9,15 +9,16 @@ package interval
 //	(cd docs && go run ./tools/genguide /tmp/guide ..)
 //
 // Without GUIDE_OUT the tests still run their checks and skip only the
-// export, so every go test notices when the code and the pictures part.
+// export, so every go test notices if a copy gives another result.
 //
 // The treaps are built by the real insert, with fixed priorities instead
 // of the hashes, so the pictures don't depend on the random seed.
 //
 // A trace is recorded by a copy of the algorithm that takes a snapshot at
-// every step. Every test checks that the copy gives exactly the same
-// treaps as the real algorithm, so the pictures can't drift away from the
-// code: if the code changes, the test fails until the copy follows.
+// every step. Every test checks that the copy gives the same result as the
+// real algorithm: the same treaps, for lookup the same node. The steps in
+// between are not compared. After a change in split, join, lookup or build
+// compare the copy with it, and generate the pictures and pages anew.
 
 import (
 	"encoding/json"

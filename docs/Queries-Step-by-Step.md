@@ -158,11 +158,11 @@ The first test at every node: does anything in this subtree reach
 if r := lookup(n.right, lo, hi); r != nil {
 ```
 
-`[22, 40]` sorts before `q`, so it may cover `q`. But the wanted interval
-is the **last** covering one in sort order, and the right subtree sorts
-after `[22, 40]`: if anything there covers `q`, it wins. So lookup calls
-itself on the right subtree first, and keeps `[22, 40]` and its left
-subtree for later.
+`[22, 40]` sorts before `q`. Such a node can cover `q`; this one ends too
+early, but lookup doesn't test that yet. The wanted interval is the **last**
+covering one in sort order, and the right subtree sorts after `[22, 40]`: if
+anything there covers `q`, it wins. So lookup calls itself on the right
+subtree first, and keeps `[22, 40]` and its left subtree for later.
 
 </div>
 
@@ -338,13 +338,18 @@ subtree of the root, because the answer was found on its right, and
 
 ### How many nodes?
 
-The walk down follows one path, and a recursion into a right subtree
-either returns a result, then everything stops, or it fails. A failed
-recursion is cut short by `maxHi` or by the sort order on its first nodes,
-as `[72, 75]` and `[50, 55]` above. So `Lookup` visits O(log n) nodes in
-expectation. In a treap of a million IP ranges it touches a few dozen
-nodes, and takes about half a microsecond; at that size the time goes into
-fetching nodes from memory, not into the comparisons.
+At first the walk follows the search path of `q`, at most down to the place
+where `q` would be. If there is no result yet, it goes back up, and at every node
+that sorts before `q` it tests the node itself and then its left subtree.
+Everything in such a subtree sorts before `q`, so its `maxHi` decides at
+once: either nothing in it reaches `hi`, then this one comparison is all,
+or it holds a result, then the walk goes straight down to it and stops.
+
+So `Lookup` walks two paths at most, with one more node beside each step,
+like `[72, 75]` and `[50, 55]` above: O(log n) nodes in expectation. In a
+treap of a million ranges it touches a few dozen nodes, and takes about
+half a microsecond; at that size the time goes into fetching nodes from
+memory, not into the comparisons.
 
 ## LookupOuter
 

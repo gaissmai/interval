@@ -8,9 +8,10 @@ standard library.
 - `guide_test.go`, in the top directory with the other tests, builds the
   example treap with the real `insert`, and records traces of the
   algorithms with copies that take a snapshot at every step. Every test
-  checks that its copy gives exactly the same treaps as the real
-  algorithm; if the code changes, the test fails until the copy follows.
-  These checks run with every `go test`. With `GUIDE_OUT` set, the tests
+  checks that its copy gives the same result as the real algorithm. The
+  steps in between are not compared: after a change in `split`, `join`,
+  `lookup` or `build` compare the copy with it, and run the generator.
+  The checks run with every `go test`. With `GUIDE_OUT` set, the tests
   also write the treaps and traces as JSON into that directory.
   It is the one part outside `docs/`: as `package interval` it needs the
   unexported parts of the package, and Go shows them only to files in the

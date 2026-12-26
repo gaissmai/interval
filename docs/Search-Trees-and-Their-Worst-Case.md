@@ -115,8 +115,9 @@ subtrees for free.
 
 The price is the guarantee: the depth of a treap is O(log n) in
 expectation, not in the worst case. [Chapter 4](Treaps.md#how-deep-is-a-treap)
-shows why that is no practical risk: a treap of a million ranges is about
-26 levels deep on average, at most 50, for sorted input too.
+shows why that is no practical risk: a treap of a million ranges, inserted
+in sort order, was about 26 levels deep on average, and 50 at the deepest
+node.
 
 ---
 

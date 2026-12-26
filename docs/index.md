@@ -5,7 +5,8 @@
 The Go package **`interval`** is for sets of intervals: store many ranges, and
 for a given range or address find the most specific range that covers it,
 all ranges that cover it, all ranges inside it, or all ranges that overlap
-it, in a few hundred nanoseconds even for a million ranges.
+it. A single answer takes a few hundred nanoseconds, even for a million
+ranges.
 
 I need it next to my prefix table [BART](https://github.com/gaissmai/bart)
 for IP address management and access control lists. BART answers the
@@ -80,8 +81,9 @@ ranges; the items are pointers. Median of six runs, Go 1.27 on an AMD EPYC
 | `New`, per range | 132 | 212 | 262 | 302 | 1 per range |
 
 A range takes one node of 80 bytes, plus whatever the item points to. A
-treap of a million ranges is about 26 levels deep on average and at most
-50, also for sorted input; chapter 4 explains why.
+treap of a million ranges is about 26 levels deep on average, with the
+deepest node on level 50 in the run that I measured, also for sorted input;
+chapter 4 explains why.
 
 ## Credits
 

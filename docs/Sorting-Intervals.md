@@ -88,8 +88,8 @@ is a choice, and I made it for three reasons:
 - It agrees with the longest prefix match wherever the intervals nest,
   which is the common case in IPAM and ACLs.
 - It needs no extra order: the sort order of the tree already has it, and
-  [chapter 7](Queries-Step-by-Step.md) shows that one walk down the tree finds
-  it.
+  [chapter 7](Queries-Step-by-Step.md) shows how a search that looks right
+  first finds it in O(log n).
 - "The shortest covering interval" would need a different order or more
   data in every node, to pay for a case that is rare and has no clear
   meaning anyway.
