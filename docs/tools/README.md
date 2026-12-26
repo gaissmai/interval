@@ -45,7 +45,7 @@ From the top directory of interval:
 
 ```sh
 mkdir -p /tmp/guide
-GUIDE_OUT=/tmp/guide go test -run TestGuide .
+GUIDE_OUT=/tmp/guide go test -count=1 -run TestGuide .  # -count=1: a cached test writes no files
 (cd docs && go run ./tools/genguide /tmp/guide ..)
 ```
 
