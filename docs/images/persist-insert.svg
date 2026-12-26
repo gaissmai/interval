@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 742" width="660" height="742" role="img" aria-label="Path copying: a persistent insert copies one path">
+<title>Path copying: a persistent insert copies one path</title>
+<style>
+  .t   { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .ts  { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tx  { font: 11px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tn  { font: bold 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tnh { font-weight: normal; fill: #59636e; }
+  .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
+  .th  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
+  .tw  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #9a6700; }
+  .tr  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #cf222e; }
+  .tm  { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; white-space: pre; }
+  .tmd { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln  { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .lnf { stroke: #d0d7de; stroke-width: 1; fill: none; }
+  .ac  { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .ach { stroke: #1a7f37; stroke-width: 2.5; fill: none; }
+  .bx  { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxg { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1; stroke-dasharray: 3 2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .bxr { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.5; }
+  .bxp { fill: #fbefff; stroke: #8250df; stroke-width: 1.5; }
+  .hl  { fill: #fff8c5; stroke: #d4a72c; stroke-width: 1; }
+  .pn  { fill: none; stroke: #d0d7de; stroke-width: 1; }
+  .dot { fill: #59636e; }
+  .dota { fill: #0969da; }
+  .doth { fill: #1a7f37; }
+  .gray { opacity: 0.35; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tn, .tm { fill: #e6edf3; }
+    .ts, .tx, .tmd, .tnh { fill: #9198a1; }
+    .tac { fill: #4493f8; }
+    .th { fill: #3fb950; }
+    .tw { fill: #d29922; }
+    .tr { fill: #f85149; }
+    .ln { stroke: #9198a1; }
+    .lnd { stroke: #6e7681; }
+    .lnf { stroke: #3d444d; }
+    .ac { stroke: #4493f8; }
+    .ach { stroke: #3fb950; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxg { fill: #151b23; stroke: #3d444d; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .bxr { fill: #3c1618; stroke: #f85149; }
+    .bxp { fill: #2e1f4d; stroke: #a371f7; }
+    .hl { fill: #3b2e00; stroke: #9a6700; }
+    .pn { stroke: #3d444d; }
+    .dot { fill: #9198a1; }
+    .dota { fill: #4493f8; }
+    .doth { fill: #3fb950; }
+  }
+</style>
+<text class="tb" x="20.0" y="30.0">A persistent insert of [60, 65] copies one path</text>
+<text class="ts" x="20.0" y="62.0">old version</text>
+<line class="ln" x1="40.0" y1="165.0" x2="100.0" y2="189.0"/>
+<line class="ln" x1="100.0" y1="223.0" x2="160.0" y2="247.0"/>
+<line class="ln" x1="220.0" y1="107.0" x2="40.0" y2="131.0"/>
+<line class="ln" x1="220.0" y1="107.0" x2="460.0" y2="131.0"/>
+<line class="ln" x1="340.0" y1="223.0" x2="280.0" y2="247.0"/>
+<line class="ln" x1="340.0" y1="223.0" x2="400.0" y2="247.0"/>
+<line class="ln" x1="460.0" y1="165.0" x2="340.0" y2="189.0"/>
+<line class="ln" x1="460.0" y1="165.0" x2="520.0" y2="189.0"/>
+<g>
+<rect class="bx" x="14.0" y="131.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="40.0" y="146.0" text-anchor="middle">0<tspan class="tnh">–30</tspan></text>
+<text class="tx" x="40.0" y="160.0" text-anchor="middle">prio 80</text>
+</g>
+<g>
+<rect class="bx" x="74.0" y="189.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="100.0" y="204.0" text-anchor="middle">5<tspan class="tnh">–20</tspan></text>
+<text class="tx" x="100.0" y="218.0" text-anchor="middle">prio 60</text>
+</g>
+<g>
+<rect class="bx" x="134.0" y="247.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="160.0" y="262.0" text-anchor="middle">10<tspan class="tnh">–15</tspan></text>
+<text class="tx" x="160.0" y="276.0" text-anchor="middle">prio 35</text>
+</g>
+<g>
+<rect class="bx" x="194.0" y="73.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="220.0" y="88.0" text-anchor="middle">22<tspan class="tnh">–40</tspan></text>
+<text class="tx" x="220.0" y="102.0" text-anchor="middle">prio 90</text>
+</g>
+<g>
+<rect class="bx" x="254.0" y="247.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="280.0" y="262.0" text-anchor="middle">25<tspan class="tnh">–30</tspan></text>
+<text class="tx" x="280.0" y="276.0" text-anchor="middle">prio 30</text>
+</g>
+<g>
+<rect class="bx" x="314.0" y="189.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="340.0" y="204.0" text-anchor="middle">45<tspan class="tnh">–95</tspan></text>
+<text class="tx" x="340.0" y="218.0" text-anchor="middle">prio 50</text>
+</g>
+<g>
+<rect class="bx" x="374.0" y="247.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="400.0" y="262.0" text-anchor="middle">50<tspan class="tnh">–55</tspan></text>
+<text class="tx" x="400.0" y="276.0" text-anchor="middle">prio 20</text>
+</g>
+<g>
+<rect class="bx" x="434.0" y="131.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="460.0" y="146.0" text-anchor="middle">70<tspan class="tnh">–90</tspan></text>
+<text class="tx" x="460.0" y="160.0" text-anchor="middle">prio 70</text>
+</g>
+<g>
+<rect class="bx" x="494.0" y="189.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="520.0" y="204.0" text-anchor="middle">72<tspan class="tnh">–75</tspan></text>
+<text class="tx" x="520.0" y="218.0" text-anchor="middle">prio 40</text>
+</g>
+<text class="ts" x="20.0" y="344.0">new version</text>
+<line class="ln" x1="40.0" y1="447.0" x2="100.0" y2="471.0"/>
+<line class="ln" x1="100.0" y1="505.0" x2="160.0" y2="529.0"/>
+<line class="ln" x1="220.0" y1="389.0" x2="40.0" y2="413.0"/>
+<line class="ln" x1="220.0" y1="389.0" x2="520.0" y2="413.0"/>
+<line class="ln" x1="340.0" y1="505.0" x2="280.0" y2="529.0"/>
+<line class="ln" x1="340.0" y1="505.0" x2="460.0" y2="529.0"/>
+<line class="ln" x1="460.0" y1="563.0" x2="400.0" y2="587.0"/>
+<line class="ln" x1="520.0" y1="447.0" x2="340.0" y2="471.0"/>
+<line class="ln" x1="520.0" y1="447.0" x2="580.0" y2="471.0"/>
+<g>
+<rect class="bxg" x="14.0" y="413.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="40.0" y="428.0" text-anchor="middle">0<tspan class="tnh">–30</tspan></text>
+<text class="tx" x="40.0" y="442.0" text-anchor="middle">prio 80</text>
+</g>
+<g>
+<rect class="bxg" x="74.0" y="471.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="100.0" y="486.0" text-anchor="middle">5<tspan class="tnh">–20</tspan></text>
+<text class="tx" x="100.0" y="500.0" text-anchor="middle">prio 60</text>
+</g>
+<g>
+<rect class="bxg" x="134.0" y="529.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="160.0" y="544.0" text-anchor="middle">10<tspan class="tnh">–15</tspan></text>
+<text class="tx" x="160.0" y="558.0" text-anchor="middle">prio 35</text>
+</g>
+<g>
+<rect class="bxa" x="194.0" y="355.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="220.0" y="370.0" text-anchor="middle">22<tspan class="tnh">–40</tspan></text>
+<text class="tx" x="220.0" y="384.0" text-anchor="middle">prio 90</text>
+</g>
+<g>
+<rect class="bxg" x="254.0" y="529.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="280.0" y="544.0" text-anchor="middle">25<tspan class="tnh">–30</tspan></text>
+<text class="tx" x="280.0" y="558.0" text-anchor="middle">prio 30</text>
+</g>
+<g>
+<rect class="bxa" x="314.0" y="471.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="340.0" y="486.0" text-anchor="middle">45<tspan class="tnh">–95</tspan></text>
+<text class="tx" x="340.0" y="500.0" text-anchor="middle">prio 50</text>
+</g>
+<g>
+<rect class="bxa" x="374.0" y="587.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="400.0" y="602.0" text-anchor="middle">50<tspan class="tnh">–55</tspan></text>
+<text class="tx" x="400.0" y="616.0" text-anchor="middle">prio 20</text>
+</g>
+<g>
+<rect class="bxh" x="434.0" y="529.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="460.0" y="544.0" text-anchor="middle">60<tspan class="tnh">–65</tspan></text>
+<text class="tx" x="460.0" y="558.0" text-anchor="middle">prio 45</text>
+</g>
+<g>
+<rect class="bxa" x="494.0" y="413.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="520.0" y="428.0" text-anchor="middle">70<tspan class="tnh">–90</tspan></text>
+<text class="tx" x="520.0" y="442.0" text-anchor="middle">prio 70</text>
+</g>
+<g>
+<rect class="bxg" x="554.0" y="471.0" width="52.0" height="34.0" rx="6"/>
+<text class="tn" x="580.0" y="486.0" text-anchor="middle">72<tspan class="tnh">–75</tspan></text>
+<text class="tx" x="580.0" y="500.0" text-anchor="middle">prio 40</text>
+</g>
+<rect class="bxa" x="20" y="660" width="14" height="14" rx="3"/>
+<text class="ts" x="40.0" y="672.0">copied: the path of the insert</text>
+<rect class="bxh" x="20" y="682" width="14" height="14" rx="3"/>
+<text class="ts" x="40.0" y="694.0">the new node</text>
+<rect class="bxg" x="20" y="704" width="14" height="14" rx="3"/>
+<text class="ts" x="40.0" y="716.0">shared: the very nodes of the old version</text>
+</svg>

@@ -23,5 +23,12 @@
 # ...even if they are in subdirectories
 !*/
 
+# the guide, with its picture generator in docs/tools/
+!/docs/**
+!/zensical.toml
+
 !scripts/**
 !**/testdata/**
+
+# the built guide
+/site/

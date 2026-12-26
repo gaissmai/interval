@@ -29,7 +29,7 @@ reads two or three cache lines, where a tree follows a pointer per level.
 time spans, port ranges, version ranges.
 
 How `interval` works, from treaps to persistent updates, is explained step by
-step in the [interval wiki](https://github.com/gaissmai/interval/wiki).
+step in the [interval guide](https://gaissmai.github.io/interval/).
 
 - in place and persistent (immutable) updates, lock-free readers with a
   single writer
@@ -208,12 +208,12 @@ random seed per process, so within a process the shape depends only on the
 content. A node is 72 bytes plus the item, on a 64-bit architecture and
 subject to alignment; with a pointer as item it is 80 bytes.
 
-The wiki explains each part, with pictures generated from the code:
-[Treaps](https://github.com/gaissmai/interval/wiki/Treaps),
-[Split and Join](https://github.com/gaissmai/interval/wiki/Split-and-Join),
-[Augmentation](https://github.com/gaissmai/interval/wiki/Augmentation),
-[Queries, Step by Step](https://github.com/gaissmai/interval/wiki/Queries-Step-by-Step)
-and [Persistence and Transactions](https://github.com/gaissmai/interval/wiki/Persistence-and-Transactions).
+The guide explains each part, with pictures generated from the code:
+[Treaps](https://gaissmai.github.io/interval/Treaps/),
+[Split and Join](https://gaissmai.github.io/interval/Split-and-Join/),
+[Augmentation](https://gaissmai.github.io/interval/Augmentation/),
+[Queries, Step by Step](https://gaissmai.github.io/interval/Queries-Step-by-Step/)
+and [Persistence and Transactions](https://gaissmai.github.io/interval/Persistence-and-Transactions/).
 
 To familiarize yourself with treaps, see the extraordinarily good lectures
 from Pavel Mavrin about algorithms and data structures, e.g.

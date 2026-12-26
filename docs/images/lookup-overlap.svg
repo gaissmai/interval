@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 178" width="760" height="178" role="img" aria-label="Overlapping intervals: the last covering one in sort order">
+<title>Overlapping intervals: the last covering one in sort order</title>
+<style>
+  .t   { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .ts  { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tx  { font: 11px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tn  { font: bold 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tnh { font-weight: normal; fill: #59636e; }
+  .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
+  .th  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
+  .tw  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #9a6700; }
+  .tr  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #cf222e; }
+  .tm  { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; white-space: pre; }
+  .tmd { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln  { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .lnf { stroke: #d0d7de; stroke-width: 1; fill: none; }
+  .ac  { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .ach { stroke: #1a7f37; stroke-width: 2.5; fill: none; }
+  .bx  { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxg { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1; stroke-dasharray: 3 2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .bxr { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.5; }
+  .bxp { fill: #fbefff; stroke: #8250df; stroke-width: 1.5; }
+  .hl  { fill: #fff8c5; stroke: #d4a72c; stroke-width: 1; }
+  .pn  { fill: none; stroke: #d0d7de; stroke-width: 1; }
+  .dot { fill: #59636e; }
+  .dota { fill: #0969da; }
+  .doth { fill: #1a7f37; }
+  .gray { opacity: 0.35; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tn, .tm { fill: #e6edf3; }
+    .ts, .tx, .tmd, .tnh { fill: #9198a1; }
+    .tac { fill: #4493f8; }
+    .th { fill: #3fb950; }
+    .tw { fill: #d29922; }
+    .tr { fill: #f85149; }
+    .ln { stroke: #9198a1; }
+    .lnd { stroke: #6e7681; }
+    .lnf { stroke: #3d444d; }
+    .ac { stroke: #4493f8; }
+    .ach { stroke: #3fb950; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxg { fill: #151b23; stroke: #3d444d; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .bxr { fill: #3c1618; stroke: #f85149; }
+    .bxp { fill: #2e1f4d; stroke: #a371f7; }
+    .hl { fill: #3b2e00; stroke: #9a6700; }
+    .pn { stroke: #3d444d; }
+    .dot { fill: #9198a1; }
+    .dota { fill: #4493f8; }
+    .doth { fill: #3fb950; }
+  }
+</style>
+<text class="tb" x="20.0" y="30.0">Overlapping intervals: the last covering one in sort order</text>
+<rect class="hl" x="177.5" y="52.0" width="11.0" height="58.0" rx="2"/>
+<rect class="bxa" x="155.5" y="57.0" width="38.5" height="18.0" rx="4"/>
+<text class="ts" x="30.0" y="70.0">1.</text>
+<text class="tm" x="140.0" y="70.0" text-anchor="end">[1, 7]</text>
+<text class="tn" x="202.0" y="70.0">first covering: LookupOuter</text>
+<rect class="bxh" x="172.0" y="83.0" width="533.5" height="18.0" rx="4"/>
+<text class="ts" x="30.0" y="96.0">2.</text>
+<text class="tm" x="140.0" y="96.0" text-anchor="end">[4, 100]</text>
+<text class="tn" x="200.5" y="96.0">last covering: Lookup</text>
+<text class="ts" x="183.0" y="46.0" text-anchor="middle">q = [5, 6]</text>
+<line class="ln" x1="150.0" y1="120.0" x2="700.0" y2="120.0"/>
+<line class="ln" x1="150.0" y1="116.0" x2="150.0" y2="124.0"/>
+<text class="ts" x="150.0" y="138.0" text-anchor="middle">0</text>
+<line class="ln" x1="260.0" y1="116.0" x2="260.0" y2="124.0"/>
+<text class="ts" x="260.0" y="138.0" text-anchor="middle">20</text>
+<line class="ln" x1="370.0" y1="116.0" x2="370.0" y2="124.0"/>
+<text class="ts" x="370.0" y="138.0" text-anchor="middle">40</text>
+<line class="ln" x1="480.0" y1="116.0" x2="480.0" y2="124.0"/>
+<text class="ts" x="480.0" y="138.0" text-anchor="middle">60</text>
+<line class="ln" x1="590.0" y1="116.0" x2="590.0" y2="124.0"/>
+<text class="ts" x="590.0" y="138.0" text-anchor="middle">80</text>
+<line class="ln" x1="700.0" y1="116.0" x2="700.0" y2="124.0"/>
+<text class="ts" x="700.0" y="138.0" text-anchor="middle">100</text>
+<text class="ts" x="20.0" y="166.0">[4, 100] starts later than [1, 7], so it is the most specific, although it is longer.</text>
+</svg>

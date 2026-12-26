@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730.0 164" width="730.0" height="164" role="img" aria-label="The memory layout of a node">
+<title>The memory layout of a node</title>
+<style>
+  .t   { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .ts  { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tx  { font: 11px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tn  { font: bold 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tnh { font-weight: normal; fill: #59636e; }
+  .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
+  .th  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
+  .tw  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #9a6700; }
+  .tr  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #cf222e; }
+  .tm  { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; white-space: pre; }
+  .tmd { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln  { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .lnf { stroke: #d0d7de; stroke-width: 1; fill: none; }
+  .ac  { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .ach { stroke: #1a7f37; stroke-width: 2.5; fill: none; }
+  .bx  { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxg { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1; stroke-dasharray: 3 2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .bxr { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.5; }
+  .bxp { fill: #fbefff; stroke: #8250df; stroke-width: 1.5; }
+  .hl  { fill: #fff8c5; stroke: #d4a72c; stroke-width: 1; }
+  .pn  { fill: none; stroke: #d0d7de; stroke-width: 1; }
+  .dot { fill: #59636e; }
+  .dota { fill: #0969da; }
+  .doth { fill: #1a7f37; }
+  .gray { opacity: 0.35; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tn, .tm { fill: #e6edf3; }
+    .ts, .tx, .tmd, .tnh { fill: #9198a1; }
+    .tac { fill: #4493f8; }
+    .th { fill: #3fb950; }
+    .tw { fill: #d29922; }
+    .tr { fill: #f85149; }
+    .ln { stroke: #9198a1; }
+    .lnd { stroke: #6e7681; }
+    .lnf { stroke: #3d444d; }
+    .ac { stroke: #4493f8; }
+    .ach { stroke: #3fb950; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxg { fill: #151b23; stroke: #3d444d; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .bxr { fill: #3c1618; stroke: #f85149; }
+    .bxp { fill: #2e1f4d; stroke: #a371f7; }
+    .hl { fill: #3b2e00; stroke: #9a6700; }
+    .pn { stroke: #3d444d; }
+    .dot { fill: #9198a1; }
+    .dota { fill: #4493f8; }
+    .doth { fill: #3fb950; }
+  }
+</style>
+<text class="tb" x="20.0" y="30.0">A node with a pointer as item: 80 bytes</text>
+<rect class="bx" x="20.0" y="60.0" width="68.0" height="40.0" rx="3"/>
+<text class="tn" x="54.0" y="85.0" text-anchor="middle">left</text>
+<text class="ts" x="54.0" y="118.0" text-anchor="middle">8</text>
+<rect class="bx" x="88.0" y="60.0" width="68.0" height="40.0" rx="3"/>
+<text class="tn" x="122.0" y="85.0" text-anchor="middle">right</text>
+<text class="ts" x="122.0" y="118.0" text-anchor="middle">8</text>
+<rect class="bx" x="156.0" y="60.0" width="136.0" height="40.0" rx="3"/>
+<text class="tn" x="224.0" y="85.0" text-anchor="middle">lo</text>
+<text class="ts" x="224.0" y="118.0" text-anchor="middle">16</text>
+<rect class="bx" x="292.0" y="60.0" width="136.0" height="40.0" rx="3"/>
+<text class="tn" x="360.0" y="85.0" text-anchor="middle">hi</text>
+<text class="ts" x="360.0" y="118.0" text-anchor="middle">16</text>
+<rect class="bxa" x="428.0" y="60.0" width="136.0" height="40.0" rx="3"/>
+<text class="tn" x="496.0" y="85.0" text-anchor="middle">maxHi</text>
+<text class="ts" x="496.0" y="118.0" text-anchor="middle">16</text>
+<rect class="bx" x="564.0" y="60.0" width="34.0" height="40.0" rx="3"/>
+<text class="tx" x="581.0" y="85.0" text-anchor="middle">prio</text>
+<text class="ts" x="581.0" y="118.0" text-anchor="middle">4</text>
+<rect class="bxa" x="598.0" y="60.0" width="34.0" height="40.0" rx="3"/>
+<text class="tx" x="615.0" y="85.0" text-anchor="middle">count</text>
+<text class="ts" x="615.0" y="118.0" text-anchor="middle">4</text>
+<rect class="bxw" x="632.0" y="60.0" width="68.0" height="40.0" rx="3"/>
+<text class="tn" x="666.0" y="85.0" text-anchor="middle">item</text>
+<text class="ts" x="666.0" y="118.0" text-anchor="middle">8</text>
+<text class="ts" x="20.0" y="150.0">Blue: the augmentation. count fills the 4 bytes after prio that alignment would waste.</text>
+</svg>
