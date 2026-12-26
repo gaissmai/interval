@@ -137,8 +137,11 @@ spans, version ranges.
 
 A data structure that
 
-- answers all the questions above in logarithmic time, for millions of
-  ranges, without allocations on the read path;
+- answers a question with a single result in logarithmic time, for
+  millions of ranges, without allocations on the read path; a list of
+  results costs more, depending on its length and on how much of the data
+  the search can skip, see
+  [chapter 7](Queries-Step-by-Step.md#the-iterators);
 - takes inserts and deletes in logarithmic time;
 - lets many readers query while a writer changes it, without locks.
 

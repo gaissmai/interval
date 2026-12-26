@@ -35,7 +35,8 @@ These nine intervals are the example of the next chapters:
 
 `[45, 95]` comes after `[25, 30]` because it starts later, although it is
 much longer; `[5, 20]` comes before `[10, 15]`, which it covers. The
-iterators of `interval` return their results in this order.
+iterators of `interval` return their results in this order, only
+`Backward` returns them in reverse.
 
 ## Why hi descending
 

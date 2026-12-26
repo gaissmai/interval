@@ -115,9 +115,10 @@ allocs := interval.New(
 )
 pool := iprange.MustParse("10.0.0.0/22")
 
-inPool := slices.Collect(allocs.Subsets(pool))
-fmt.Println("in the pool:", inPool)
-fmt.Println("free:", pool.Remove(inPool))
+fmt.Println("in the pool:", slices.Collect(allocs.Subsets(pool)))
+
+used := slices.Collect(allocs.Overlapping(pool))
+fmt.Println("free:", pool.Remove(used))
 
 want := iprange.MustParse("10.0.1.64/26")
 fmt.Println(want, "collides:", allocs.Overlaps(want), slices.Collect(allocs.Overlapping(want)))
@@ -130,7 +131,9 @@ free: [10.0.1.100-10.0.2.255]
 ```
 
 The `interval` package finds the ranges, `iprange` does the arithmetic on
-them: `Remove` subtracts the allocations from the pool.
+them: `Remove` subtracts the allocations from the pool. For the free space
+take `Overlapping`, not `Subsets`: an allocation that crosses the border of
+the pool, or covers all of it, uses its addresses too.
 
 ## Which method answers which question
 

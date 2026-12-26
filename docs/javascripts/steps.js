@@ -69,8 +69,8 @@
     const steps = [...div.querySelectorAll("[data-lines]")];
     const panel = div.querySelector(".panel");
     const code = panel.querySelector("code");
-    const pictures = steps.map((step) => load(step.querySelector("img")));
-    pictures.forEach((p) => p.catch(() => {})); // handled in draw
+    // null for a picture that can't be loaded
+    const pictures = steps.map((step) => load(step.querySelector("img")).catch(() => null));
     let pos = 0;
     let shown = null; // the picture in the page
     let timer = 0;
@@ -84,19 +84,16 @@
     // draw shows the picture of the current step, coming from the one before
     async function draw() {
       const now = pos;
-      let next;
-      try {
-        next = await pictures[now];
-      } catch {
-        root.replaceChildren(style, steps[now].querySelector("img").cloneNode());
-        shown = null;
-        return;
-      }
+      const next = await pictures[now];
       if (now !== pos) return; // clicked again while loading
 
       cancelAnimationFrame(timer);
       const before = shown;
       shown = next;
+      if (!next) {
+        root.replaceChildren(style, steps[now].querySelector("img").cloneNode());
+        return;
+      }
       const start = performance.now();
       (function frame() {
         const t = before && !calm.matches ? Math.min((performance.now() - start) / 500, 1) : 1;
