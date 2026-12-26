@@ -184,7 +184,9 @@ Persistence is safe only if nothing changes a node that a published
 version can see. The package enforces what it can, and documents the rest:
 
 - **Don't mix** persistent and in place updates on versions that share
-  nodes: an in place update would change the other versions too. `Clone`
+  nodes: an in place update would change the other versions too. The same
+  holds for a transaction: don't update the tree it started from in place,
+  neither while it is open nor while the committed tree is in use. `Clone`
   returns a tree that shares nothing, in place updates are allowed on it
   again.
 - **Items are shared,** not copied: all versions point to the same items.

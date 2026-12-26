@@ -5,8 +5,10 @@ package interval
 // JSON, and docs/tools/genguide renders them, see docs/tools/README.md:
 //
 //	mkdir -p /tmp/guide
-//	GUIDE_OUT=/tmp/guide go test -run TestGuide .
+//	GUIDE_OUT=/tmp/guide go test -count=1 -run TestGuide .
 //	(cd docs && go run ./tools/genguide /tmp/guide ..)
+//
+// A cached test writes no files, hence -count=1.
 //
 // Without GUIDE_OUT the tests still run their checks and skip only the
 // export, so every go test notices if a copy gives another result.
@@ -456,7 +458,7 @@ func (t *guideTracer) traceLookup(n *guideNodeT, lo, hi Uint128) *guideNodeT {
 		t.snap(fmt.Sprintf("nothing in the right subtree, and %s doesn't cover q: %d < %d", guideKey(n), n.hi.Lo, hi.Lo),
 			"if n.covers(lo, hi) {", n)
 		t.snap(fmt.Sprintf("only the left subtree of %s is left, it sorts before %s", guideKey(n), guideKey(n)),
-			"n = n.left\n}\nreturn nil", n, n.left)
+			"n = n.left\n~}\n~return nil", n, n.left)
 		n = n.left
 	}
 	return nil

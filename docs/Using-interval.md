@@ -229,8 +229,10 @@ item may still be visible in other versions.
   and the in place updates panic on a copy, but only if it was made after
   the first in place update of the original. An update of an earlier copy
   changes the original too, without a panic.
-- **Don't mix** in place and persistent updates on versions that share
-  nodes. `Clone` makes a tree that shares nothing.
+- **Don't mix** in place updates with persistent ones or a transaction, as
+  long as they share nodes. A transaction shares nodes with the tree it
+  started from, while it is open and after `Commit`. `Clone` makes a tree
+  that shares nothing.
 - **Don't update the tree from a Modify callback.** It panics in place; for
   `ModifyPersist` it is not checked.
 - **One goroutine per transaction**, and nothing after `Commit`.

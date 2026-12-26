@@ -165,14 +165,21 @@ func panelCode(full []string) []string {
 
 // findLines returns the first and last index of the code lines that match
 // pattern: a unique substring, or substrings of consecutive lines
-// separated by newlines. It stops the program unless the pattern matches
-// exactly once, so a changed source can't highlight the wrong line. If
-// the match is the first line of a signature on two lines, both lines
-// count.
+// separated by newlines. A line with a leading ~ at the end of the pattern
+// only helps to find the place, it doesn't belong to the result.
+//
+// It stops the program unless the pattern matches exactly once, so a
+// changed source can't highlight the wrong line. If the match is the first
+// line of a signature on two lines, both lines count.
 func findLines(code []string, pattern string) (int, int) {
 	parts := strings.Split(pattern, "\n")
-	for i := range parts {
-		parts[i] = strings.TrimSpace(parts[i])
+	running := 0 // the lines without ~
+	for i, p := range parts {
+		part, context := strings.CutPrefix(p, "~")
+		if !context {
+			running = i + 1
+		}
+		parts[i] = strings.TrimSpace(part)
 	}
 	var hits []int
 	for i := 0; i <= len(code)-len(parts); i++ {
@@ -187,7 +194,7 @@ func findLines(code []string, pattern string) (int, int) {
 	if len(hits) != 1 {
 		fatal(fmt.Sprintf("pattern %q matches %d times", pattern, len(hits)))
 	}
-	first, lst := hits[0], hits[0]+len(parts)-1
+	first, lst := hits[0], hits[0]+running-1
 	if first == 0 && strings.HasPrefix(code[1], "        ") {
 		lst = max(lst, 1) // the signature has two lines
 	}

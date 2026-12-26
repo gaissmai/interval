@@ -226,16 +226,14 @@ would be next. But it ends at 90, before 93, so it doesn't cover `q`.
 
 </div>
 
-<div data-lines="22-24" markdown>
+<div data-lines="22-22" markdown>
 
 ### Step 8: Then the left subtree
 
 ![only the left subtree of [70, 90] is left, it sorts before [70, 90]](images/lookup-step-08.svg)
 
 ```go
-    n = n.left
-}
-return nil
+n = n.left
 ```
 
 Only the left subtree of `[70, 90]` is left. The loop goes on with it in
