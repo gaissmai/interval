@@ -97,12 +97,13 @@ late**, and two queries suffer from that:
 - `Subsets` of `q` wants the intervals that end at or before `q.hi`;
 - `Before` of `q` wants the intervals that end before `q.lo`.
 
-Both can only prune by `lo`, by the sort order. They also visit the
-intervals that start inside the query but end too late. For IP data these
-are few: prefixes nest at most 33 levels deep for IPv4, and real ranges
-rarely nest deeper. But deeply nested intervals are the worst case: for the
-intervals `[i, 3n−i]`, 1 ≤ i ≤ n, `Subsets([0, n])` visits all n intervals
-and returns none.
+Both can only prune by the sort order, so in general by `lo`. They also
+visit intervals that end too late: `Subsets` those that start inside `q`
+and end after it, `Before` those that start before `q` and reach into it.
+For IP data these are few: prefixes nest at most 33 levels deep for IPv4,
+and real ranges rarely nest deeper. But deeply nested intervals are the
+worst case: for the intervals `[i, 3n−i]`, 1 ≤ i ≤ n, `Subsets([0, n])`
+visits all n intervals and returns none.
 
 A second augmentation, the smallest `hi` of a subtree, would fix this. I
 measured it: it helps only `Before` on strongly overlapping data, where a
@@ -127,9 +128,9 @@ it with the nodes.
 
 `count` is a `uint32`, so a domain must not hold more than 2³²−1 intervals.
 This is not checked: beyond it `count` overflows and `Size` is wrong. But
-that many nodes take 320 GiB. The field itself costs nothing: it fills the
-four bytes after the 32-bit priority that the alignment of the item would
-waste anyway.
+that many nodes take 320 GiB. With a pointer as item, or any other item
+aligned to 8 bytes, the field itself costs nothing: it fills the four bytes
+after the 32-bit priority that the alignment would waste anyway.
 
 ## The node
 

@@ -23,9 +23,10 @@ be the **rightmost** node: on the **right spine**, the path from the root
 always to the right.
 
 Where on the spine? The heap order decides. The spine runs from the root
-downwards, so its priorities decrease. The new node must be below every
-spine node with a higher priority, and above every spine node with a lower
-one:
+downwards, so its priorities decrease; between equal ones the sort order
+decides, see [chapter 4](Treaps.md#equal-priorities). The new node must be
+below every spine node with a higher priority, and above every spine node
+with a lower one:
 
 - the spine nodes with a **lower** priority than the new node form the
   lower end of the spine. They must be below the new node, and they all

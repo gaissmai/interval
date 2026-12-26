@@ -89,7 +89,7 @@ is a choice, and I made it for three reasons:
   which is the common case in IPAM and ACLs.
 - It needs no extra order: the sort order of the tree already has it, and
   [chapter 7](Queries-Step-by-Step.md) shows how a search that looks right
-  first finds it in O(log n).
+  first finds it, in O(log n) expected time.
 - "The shortest covering interval" would need a different order or more
   data in every node, to pay for a case that is rare and has no clear
   meaning anyway.

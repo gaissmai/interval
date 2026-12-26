@@ -97,9 +97,8 @@ seed of that run; other runs differ a little. A plain search tree would
 have the depth n here.
 
 The search for a key visits one node per level, so it costs O(log n) in
-expectation.
-Very deep treaps are possible, but extremely unlikely, and nobody can
-provoke them on purpose, see the next section.
+expectation. Very deep treaps are possible, but extremely unlikely, and
+hard to provoke on purpose, see the next section.
 
 ## Priorities from a hash
 
@@ -126,9 +125,10 @@ instead of a random number has three consequences:
   above, inserting the ranges one by one and building them with `New` give
   exactly the same depths. Two trees with the same intervals can be
   compared node by node, in parallel, which `Equal` does.
-- **Nobody can provoke a bad shape.** Without the seed, nobody outside the
-  process can predict the priorities, so nobody can craft input that
-  produces a deep treap.
+- **A bad shape is hard to provoke.** To craft input that produces a deep
+  treap, one would have to know the priorities, and they depend on a seed
+  that never leaves the process. But `hash/maphash` is not a cryptographic
+  hash: this is a protection, not a guarantee.
 - **Different processes have different shapes.** The seed changes with
   every start. That makes debugging output differ from run to run, but it
   never changes a result, only the time to get it.

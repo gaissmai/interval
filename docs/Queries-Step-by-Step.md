@@ -5,9 +5,9 @@
 > intervals by where they start, `maxHi` by where they end. `Lookup` looks
 > at the right subtree first, because the last covering interval in sort
 > order wins, and stops at the first hit. The single-result queries take
-> O(log n), allocate nothing, and visit only a few dozen nodes even in a
-> million. The iterators yield their results in sort order, through Go's
-> range-over-func.
+> O(log n) expected time, allocate nothing, and visit only a few dozen nodes
+> even in a million. The iterators yield their results in sort order,
+> through Go's range-over-func.
 
 ## The rules
 
@@ -390,8 +390,9 @@ func lookupOuter[T any](n *node[T], lo, hi Uint128) *node[T] {
 
 `Overlaps` reports whether any interval overlaps `q`. An interval overlaps
 `q` if it starts at or before `hi` and ends at or after `lo`. The subtree
-test is `maxHi < lo`; the left subtree comes first, because it starts
-earlier, and a node that starts after `hi` ends the search to the right.
+test is `maxHi < lo`. Any hit will do, so the node itself is tested first,
+then the left subtree. The right subtree is only searched if the node
+doesn't start after `hi`.
 
 <!-- BEGIN generated: overlaps code -->
 ```go
@@ -470,12 +471,12 @@ func (n *node[T]) supersets(lo, hi Uint128, yield func(T) bool) bool {
 
 The cost of an iterator depends on how well it can skip:
 
-| iterator | skips by | cost for k results |
+| iterator | skips by | expected cost for k results |
 |---|---|---|
 | `Supersets` | `maxHi` and the sort order | O((k+1) log n) |
 | `Overlapping` | `maxHi` and `lo` | O((k+1) log n) |
 | `After` | `lo` | O(log n + k) |
-| `Subsets` | `lo` only | can visit intervals that start inside `q` but end after it |
+| `Subsets` | the sort order only | can visit intervals that start inside `q` but end after it |
 | `Before` | `lo` only | can visit intervals that start before `q` and reach into it |
 | `All`, `Backward` | nothing | O(n) |
 
@@ -496,10 +497,11 @@ func (t *Tree[T]) Lookup[Q Interval](q Q) (item T, ok bool)
 The query `q` can be any type with a `Bounds` method, not only the item
 type: an `iprange.IPRange` for a tree of `*Rule`, for example. With an
 interface parameter instead, `Lookup(q Interval)`, a value like an
-`IPRange` would be boxed into an interface, one allocation per query. As
-a type parameter it stays a plain value. `Get`, `Lookup`, `LookupOuter`
-and `Overlaps` allocate nothing; an iterator allocates a few closures, once
-per loop, not per result.
+`IPRange` would be boxed into an interface, usually one allocation per
+query, unless the compiler can avoid it. As a type parameter it stays a
+plain value. `Get`, `Lookup`, `LookupOuter` and `Overlaps` allocate
+nothing; an iterator allocates a few closures, once per loop, not per
+result.
 
 ---
 
