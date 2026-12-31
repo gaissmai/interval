@@ -5,10 +5,11 @@
 > steps for a million keys. But a search tree takes the shape of its insert
 > order, and sorted input turns it into a list with a million steps. IP
 > data is sorted more often than not. Classic balanced trees like AVL and
-> red-black trees fix this with rotations and bookkeeping; randomness fixes
-> it more simply, which leads to the treap. All of them can keep the
-> augmentation of an interval tree right, but only in the treap an update
-> changes nothing beside the paths it walks.
+> red-black trees fix this with rotations and bookkeeping. The treap fixes
+> it with random numbers, without any rebalancing cases. All of them can
+> maintain the extra field that interval queries need, see [chapter
+> 5](Augmentation.md). But only in the treap does an update change nothing
+> outside the paths it walks.
 
 ## Binary search trees
 
@@ -19,31 +20,32 @@ until the key is found or the subtree is empty.
 
 ![A balanced binary search tree with a search path](images/bst.svg)
 
-The nine example intervals of the previous chapter, in a balanced tree:
-the search for <code>[<b>45</b>, 95]</code> compares with <code>[<b>25</b>, 30]</code>, goes right, compares
-with <code>[<b>70</b>, 90]</code>, goes left, and so on. It visits one node per level. A
-balanced tree with n keys has about `log₂(n)` levels: 10 for a thousand
-keys, 20 for a million.
+The picture shows the nine example intervals of the previous chapter in a
+balanced tree. The search for <code>[<b>45</b>, 95]</code> compares with
+<code>[<b>25</b>, 30]</code> and goes right. Then it compares with
+<code>[<b>70</b>, 90]</code> and goes left, and so on. It visits one node
+per level. A balanced tree with n keys has about `log₂(n)` levels: 10 for a
+thousand keys, 20 for a million.
 
-In the pictures of the trees, the lower bound of a node is bold and the
-upper bound gray; where the text is about the order of the tree, as in
-this chapter, the lower bound is bold too: <code>[<b>45</b>, 95]</code>. The key of a node is the whole interval, but `lo` does
-nearly all the ordering: `hi` only decides between intervals with the
-same `lo`, which sort by `hi` descending, as
-[chapter 2](Sorting-Intervals.md#why-hi-descending) set out. In the example all lower bounds
-differ, so `lo` alone gives the order: everything left of a node has a
+The pictures show the lower bound of a node in bold and the upper bound in
+gray. Where the order of the tree matters, as in this chapter, the text
+shows the lower bound in bold too: <code>[<b>45</b>, 95]</code>. The key of
+a node is the whole interval, but `lo` does nearly all the ordering. `hi`
+only decides between intervals with the same `lo`, see [chapter
+2](Sorting-Intervals.md#why-hi-descending). In the example all lower bounds
+differ, so `lo` alone gives the order. Everything left of a node has a
 smaller `lo`, everything right of it a larger one.
 
-An in-order walk, left subtree, node, right subtree, visits the keys in
-sort order. That is how the iterators of `interval` work; `Backward` walks
-the other way round.
+An in-order walk visits first the left subtree, then the node, then the
+right subtree. So it visits the keys in sort order. That is how the
+iterators of `interval` work. `Backward` walks the other way round.
 
 ## The worst case: sorted input
 
 A search tree has no shape of its own. A new key is put where the search
 for it ends, so the shape is the result of the insert order. Insert the
-same nine intervals in sort order, and every new key is larger than all
-before it: it always ends up as the right child of the last one.
+same nine intervals in sort order. Then every new key is larger than all
+before it, and it always becomes the right child of the last one.
 
 ![A search tree built from sorted input degenerates into a list](images/bst-sorted.svg)
 
@@ -68,57 +70,57 @@ update:
   twice the minimum.
 
 Both guarantee a depth of O(log n) in the worst case. The price is
-complexity. After an insert or a delete, a fix-up distinguishes many cases
-of heights or colors, each with its own rotations, and works its way back
-up the tree. On the way it changes not only nodes on the search path, but
-also nodes beside it: a red-black tree recolors the uncle of a node, or
-the sibling and its children, an AVL tree rotates the sibling after a
-delete.
+complexity. After an insert or a delete, a fix-up works its way back up the
+tree. It distinguishes many cases of heights or colors, each with its own
+rotations. On the way it also changes nodes beside the search path. A
+red-black tree recolors the uncle of a node, or the sibling and its
+children. An AVL tree rotates the sibling after a delete.
 
 ## Randomness
 
-There is a much simpler way. A search tree built from keys in **random**
-order is balanced with high probability. Its expected depth is about
-`2*ln(n) ≈ 1.39*log₂(n)`, only 39% more than a perfectly balanced tree, and
-very deep trees are extremely unlikely.
+There is another way. A search tree built from keys in **random** order is
+balanced with high probability. Its expected depth is about
+`2*ln(n) ≈ 1.39*log₂(n)`, 39% more than a perfectly balanced tree. Very
+deep trees are extremely unlikely.
 
-But a data structure can't choose the order of its updates: the input
-comes sorted, or it comes in whatever order the user has. The trick of the
-treap is to give every key a random number, and to shape the tree as if
-the keys had been inserted in the order of these numbers, whatever the
-real order was. The next chapter shows how.
+But a data structure can't choose the order of its updates: the input comes
+sorted, or it comes in whatever order the user has. So the treap gives
+every key a random number. It shapes the tree as if the keys had been
+inserted in the order of these numbers, whatever the real order was. The
+next chapter shows how.
 
 ## Which tree for interval
 
-A tree for intervals must also keep `maxHi` right, the largest upper bound
-of each subtree, see [chapter 5](Augmentation.md). All three trees can do
-that in O(log n) per update, the treap in expectation. The interval tree of
-Cormen et al. is a red-black tree: `maxHi` changes on the search path
-anyway, recoloring doesn't change it, and each of the few rotations needs
+A tree for intervals must also maintain `maxHi`, the largest upper bound of
+each subtree, see [chapter 5](Augmentation.md). All three trees can do that
+in O(log n) per update, the treap in expectation. The interval tree of
+Cormen et al. is a red-black tree. There `maxHi` changes on the search path
+anyway. Recoloring doesn't change it, and each of the few rotations needs
 two nodes recalculated. The difference lies elsewhere:
 
 | | AVL tree | red-black tree | treap |
 |---|---|---|---|
 | depth | O(log n), guaranteed | O(log n), guaranteed | O(log n), expected |
-| keeping `maxHi` right | O(log n) | O(log n) | O(log n), expected |
+| maintaining `maxHi` | O(log n) | O(log n) | O(log n), expected |
 | nodes an update changes | the path, and nodes beside it | the path, and nodes beside it | only the paths it walks |
 | rebalancing cases | 4 rotations | 3 for insert, 4 for delete, and their mirror images | none, the priorities decide |
 | split, join, union | possible, more involved | possible, more involved | simple |
 | one shape for one content | no | no | yes |
 
-I chose the treap because every update in it is built from split and join,
-which change only the nodes on the paths they walk, and recalculate them
-in one place, on the way back up, without a single case of rebalancing.
-That keeps the code short, and it makes the persistent updates of
-[chapter 9](Persistence-and-Transactions.md) cheap: only these paths must be
-copied, never a neighbor. The unique shape gives `Equal` and the shared
-subtrees for free.
+I chose the treap because every update is built from split and join. They
+change only the nodes on the paths they walk. These nodes are recalculated
+in one place, on the way back up. There are no rebalancing cases. That
+keeps the code short. It also makes the persistent updates of [chapter
+9](Persistence-and-Transactions.md) cheap: only these paths must be copied,
+never a node beside them. And because the shape is unique, `Equal` can
+compare two trees node by node. It skips the subtrees that both trees
+share.
 
 The price is the guarantee: the depth of a treap is O(log n) in
-expectation, not in the worst case. [Chapter 4](Treaps.md#how-deep-is-a-treap)
-shows why that is no practical risk: a treap of a million ranges, inserted
-in sort order, was about 26 levels deep on average, and 50 at the deepest
-node.
+expectation, not in the worst case. [Chapter
+4](Treaps.md#how-deep-is-a-treap) shows why that is no practical risk. A
+treap of a million ranges, inserted in sort order, was about 26 levels deep
+on average, and 50 at the deepest node.
 
 ---
 

@@ -2,24 +2,24 @@
 
 # How `interval` works
 
-The Go package **`interval`** is for sets of intervals: store many ranges, and
-for a given range or address find the most specific range that covers it,
-all ranges that cover it, all ranges inside it, or all ranges that overlap
-it. A single answer takes a few hundred nanoseconds, even for a million
-ranges.
+The Go package **`interval`** is for sets of intervals. You store many
+ranges. For a given range or address you can then find the most specific
+range that covers it, all ranges that cover it, all ranges inside it, or
+all ranges that overlap it. A single answer takes a few hundred
+nanoseconds, even for a million ranges.
 
 I need it next to my prefix table [BART](https://github.com/gaissmai/bart)
 for IP address management and access control lists. BART answers the
 classic question of routing, the longest prefix match, for CIDR prefixes.
 But IPAM and ACLs are full of ranges that are not prefixes, like
 `10.0.0.3-10.0.0.17`, and ranges can overlap in part, which prefixes never
-do. For those, `interval` provides the data structure: an augmented treap, a
-randomized balanced search tree. It works for any interval type, not only
+do. For those I wrote `interval`. Its data structure is an augmented treap,
+a randomized balanced search tree. It works for any interval type, not only
 IP ranges: ports, time spans, version ranges.
 
 The `interval` package is much simpler than BART. All the building blocks
-are known from the textbooks; what this guide adds is how they fit together,
-and why each piece is there. It is written for:
+are known from the textbooks. This guide shows how they fit together, and
+why each piece is there. It is written for:
 
 - **Network engineers** who know ranges and ACLs, but not the data
   structures behind them. No prior knowledge of balanced trees is assumed,
@@ -42,23 +42,24 @@ summary, so you can jump in anywhere.
    prefix table doesn't solve it
 2. [Sorting Intervals](Sorting-Intervals.md): one order for all questions,
    and what "most specific" means for overlapping ranges
-3. [Search Trees and Their Worst Case](Search-Trees-and-Their-Worst-Case.md):
-   why a plain search tree fails on sorted input, and the classic fixes
-4. [Treaps](Treaps.md): a search tree and a heap at once, balanced by chance
+3. [Search Trees and Their Worst
+   Case](Search-Trees-and-Their-Worst-Case.md): why a plain search tree
+   fails on sorted input, and the classic fixes
+4. [Treaps](Treaps.md): a search tree and a heap in one, balanced by chance
 5. [Augmentation](Augmentation.md): one extra field per node that lets the
    queries skip whole subtrees
-6. [Split and Join](Split-and-Join.md): the two operations everything else is
-   built on, step by step
+6. [Split and Join](Split-and-Join.md): the two operations everything else
+   is built on, step by step
 7. [Queries, Step by Step](Queries-Step-by-Step.md): the lookups and the
    iterators, and what they skip
 
 **Part II: Beyond the data structure**
 
-8. [Building in Linear Time](Building-in-Linear-Time.md): a treap from sorted
-   input without a single search
-9. [Persistence and Transactions](Persistence-and-Transactions.md): lock-free
-   readers, copy-on-write updates, many updates at once
-10. [Testing a Treap](Testing-a-Treap.md): how to know that it is right
+8. [Building in Linear Time](Building-in-Linear-Time.md): a treap from
+   sorted input without a single search
+9. [Persistence and Transactions](Persistence-and-Transactions.md):
+   lock-free readers, copy-on-write updates, many updates at once
+10. [Testing a Treap](Testing-a-Treap.md): how to know that it is correct
 11. [Using `interval`](Using-interval.md): ACLs and IPAM with
     [`iprange`](https://github.com/gaissmai/iprange), which method answers
     which question, the rules
@@ -81,13 +82,13 @@ ranges; the items are pointers. Median of six runs, Go 1.27 on an AMD EPYC
 | `New`, per range | 132 | 212 | 262 | 302 | 1 per range |
 
 A range takes one node of 80 bytes, plus whatever the item points to. A
-treap of a million ranges is about 26 levels deep on average, with the
-deepest node on level 50 in the run that I measured, also for sorted input;
-chapter 4 explains why.
+treap of a million ranges is about 26 levels deep on average, also for
+sorted input. The deepest node was on level 50 in the run that I measured.
+Chapter 4 explains why.
 
 ## Credits
 
-The `interval` package stands on the shoulders of:
+The `interval` package builds on the work of:
 
 * Cecilia R. Aragon and Raimund Seidel, who invented the treap,
   *Randomized Search Trees*, FOCS 1989; Cecilia Aragon keeps

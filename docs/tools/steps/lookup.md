@@ -51,8 +51,8 @@ sorts before it and is never looked at.
 %%
 Back at the root
 The call on the right subtree of the root returns `[45, 95]`. The root
-returns it at once: whatever its left subtree holds sorts before
-`[45, 95]`, so it can't be the last covering interval.
+returns it immediately. Everything in its left subtree sorts before
+`[45, 95]`, so nothing there can be the last covering interval.
 %%
 The result
 `[45, 95]`, after five nodes. The other four were never visited: the left
