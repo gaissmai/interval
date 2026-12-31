@@ -282,8 +282,8 @@ func union[T any](a, b *node[T], w writer[T], bWins bool) *node[T] {
 		bWins = !bWins
 	}
 
-	// Cut b at the key of a. The part before the key belongs into the left
-	// subtree of a, the part after it into the right subtree; both are
+	// Cut b at the key of a. The part before the key belongs in the left
+	// subtree of a, the part after it in the right subtree; both are
 	// merged recursively. An interval of b equal to a (dupe) is dropped,
 	// only its item may survive.
 	left, dupe, right := split(b, a.lo, a.hi, w)
