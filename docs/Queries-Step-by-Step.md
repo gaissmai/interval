@@ -32,13 +32,14 @@ covering one in sort order. At every node it first asks `maxHi` whether
 anything below can cover `q` at all. Then the sort order decides:
 
 - if the node sorts **after** `q`, neither it nor its right subtree can
-  cover `q`, only its left subtree is left;
-- if the node **is** `q`, it covers `q`, and nothing after it can: done;
+  cover `q`. The search goes on in its left subtree;
+- if the node **is** `q`, it covers `q`, and nothing that sorts after it
+  can. The search is done;
 - if the node sorts **before** `q`, the answer may be in the right subtree,
-  in the node itself, or in the left subtree, and in this order of
-  preference, because later in sort order is more specific. So the right
-  subtree is searched first, recursively, then the node, then the loop
-  goes on with the left subtree.
+  in the node itself, or in the left subtree. They are tried in this order,
+  because later in sort order is more specific. First a recursive call
+  searches the right subtree. Then the node is tested. Then the loop goes
+  on with the left subtree.
 
 The code, with its comments:
 
@@ -314,8 +315,8 @@ if r := lookup(n.right, lo, hi); r != nil {
 ```
 
 The call on the right subtree of the root returns `[45, 95]`. The root
-returns it at once: whatever its left subtree holds sorts before
-`[45, 95]`, so it can't be the last covering interval.
+returns it immediately. Everything in its left subtree sorts before
+`[45, 95]`, so nothing there can be the last covering interval.
 
 </div>
 
@@ -337,17 +338,18 @@ subtree of the root, because the answer was found on its right, and
 ### How many nodes?
 
 At first the walk follows the search path of `q`, at most down to the place
-where `q` would be. If there is no result yet, it goes back up, and at every node
-that sorts before `q` it tests the node itself and then its left subtree.
-Everything in such a subtree sorts before `q`, so its `maxHi` decides at
-once: either nothing in it reaches `hi`, then this one comparison is all,
-or it holds a result, then the walk goes straight down to it and stops.
+where `q` would be. If there is no result yet, it goes back up. At every
+node that sorts before `q` it tests the node itself and then its left
+subtree. Everything in such a subtree sorts before `q`, so its `maxHi`
+decides immediately. If nothing in it reaches `hi`, this one comparison is
+enough. Otherwise it holds a result, and the walk goes straight down to it
+and stops.
 
 So `Lookup` walks two paths at most, with one more node beside each step,
-like `[72, 75]` and `[50, 55]` above: O(log n) nodes in expectation. In a
-treap of a million ranges it touches a few dozen nodes, and takes about
-half a microsecond; at that size the time goes into fetching nodes from
-memory, not into the comparisons.
+like `[72, 75]` and `[50, 55]` above. That makes O(log n) nodes in
+expectation. In a treap of a million ranges it touches a few dozen nodes
+and takes about half a microsecond. At that size the time goes into
+fetching nodes from memory, not into the comparisons.
 
 ## LookupOuter
 
@@ -434,10 +436,10 @@ for rule := range acl.Supersets(iprange.FromAddr(ip)) {
 }
 ```
 
-Internally, each is an in-order walk, left subtree, node, right subtree,
-that skips by the rules above and passes every result to `yield`. When the
-loop breaks, `yield` returns false, and every level of the walk returns at
-once. The results come in sort order; `Backward` walks the other way
+Internally, each is an in-order walk: left subtree, node, right subtree. It
+skips by the rules above and passes every result to `yield`. When the loop
+breaks, `yield` returns false, and every level of the walk returns
+immediately. The results come in sort order. `Backward` walks the other way
 round.
 
 `Supersets` is `Lookup` without the stop at the first hit:
@@ -482,8 +484,8 @@ The cost of an iterator depends on how well it can skip:
 
 For `Supersets` and `Overlapping`, every subtree the walk enters holds a
 result, apart from one search path. `Subsets` and `Before` can't skip by
-the upper bounds, see [chapter 5](Augmentation.md#what-maxhi-cant-do): for IP
-data that costs little, for deeply nested intervals it can cost a walk
+the upper bounds, see [chapter 5](Augmentation.md#what-maxhi-cant-do). For
+IP data that costs little. For deeply nested intervals it can cost a walk
 over all of them.
 
 ## No allocations
@@ -495,13 +497,12 @@ func (t *Tree[T]) Lookup[Q Interval](q Q) (item T, ok bool)
 ```
 
 The query `q` can be any type with a `Bounds` method, not only the item
-type: an `iprange.IPRange` for a tree of `*Rule`, for example. With an
-interface parameter instead, `Lookup(q Interval)`, a value like an
-`IPRange` would be boxed into an interface, usually one allocation per
-query, unless the compiler can avoid it. As a type parameter it stays a
-plain value. `Get`, `Lookup`, `LookupOuter` and `Overlaps` allocate
-nothing; an iterator allocates a few closures, once per loop, not per
-result.
+type, for example an `iprange.IPRange` for a tree of `*Rule`. With an
+interface parameter, `Lookup(q Interval)`, a value like an `IPRange` would
+be boxed into an interface. That usually costs one allocation per query,
+unless the compiler can avoid it. As a type parameter it stays a plain
+value. `Get`, `Lookup`, `LookupOuter` and `Overlaps` allocate nothing. An
+iterator allocates a few closures, once per loop, not per result.
 
 ---
 

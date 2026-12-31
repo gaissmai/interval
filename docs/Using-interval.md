@@ -1,13 +1,13 @@
 # 11. Using `interval`
 
-> **In short:** items implement `Bounds`; with
-> [`iprange`](https://github.com/gaissmai/iprange) an IP range does, and
-> payload is added by embedding. Build a tree with `New`, ask with
-> `Lookup` and the iterators, using `iprange.FromAddr` for an address.
-> Readers that run while the tree changes load it from an atomic pointer,
-> the writer publishes new versions with the persistent updates or a
-> transaction. This chapter shows ACL and IPAM examples, which method
-> answers which question, and the rules.
+> **In short:** items implement `Bounds`. The IP range of
+> [`iprange`](https://github.com/gaissmai/iprange) already does. To add
+> your own data, embed the range in a struct. Build a tree with `New`, and
+> ask it with `Lookup` and the iterators. For a single address use
+> `iprange.FromAddr`. If readers run while the tree changes, they load it
+> from an atomic pointer. The writer publishes new versions with the
+> persistent updates or a transaction. This chapter shows ACL and IPAM
+> examples, which method answers which question, and the rules.
 
 All examples on this page were run with `interval` v0.11.0 and `iprange`
 v0.8.1; the output is real.
@@ -20,9 +20,9 @@ go get github.com/gaissmai/interval github.com/gaissmai/iprange
 
 The `interval` package needs Go 1.27, for the generic methods of the queries.
 
-An item is anything with a `Bounds` method. `iprange.IPRange` has one, so
-a tree of plain ranges is simply `interval.Tree[iprange.IPRange]`. Payload
-is added by embedding:
+An item is anything with a `Bounds` method. `iprange.IPRange` has one, so a
+tree of plain ranges is an `interval.Tree[iprange.IPRange]`. To add your
+own data, embed the range in a struct:
 
 ```go
 type Rule struct {
@@ -66,10 +66,10 @@ for _, s := range []string{"10.1.2.3", "10.1.2.200", "10.9.9.9", "192.168.1.1", 
 2001:db8::1  allow by 2001:db8::/32
 ```
 
-The query is an `iprange.IPRange`, the items are `*Rule`: the queries
-take any type with a `Bounds` method, see
-[chapter 7](Queries-Step-by-Step.md#no-allocations). `FromAddr` turns an
-address into a range of one address; it is cheap and allocates nothing.
+The query is an `iprange.IPRange`, the items are `*Rule`. This works
+because the queries take any type with a `Bounds` method, see [chapter
+7](Queries-Step-by-Step.md#no-allocations). `FromAddr` turns an address
+into a range of one address. It allocates nothing.
 
 The most specific rule wins here. If all matching rules are needed, for
 example to evaluate them in a policy of your own, `Supersets` returns them
@@ -102,9 +102,9 @@ domain 1 (1 interval)
 
 ## IPAM
 
-A tree of allocations, a pool, and the usual questions: what is allocated
-in the pool, what is still free, and does a new allocation collide with
-an existing one?
+This example has a tree of allocations and a pool. The questions are the
+usual ones. What is allocated in the pool? What is still free? Does a new
+allocation collide with an existing one?
 
 ```go
 allocs := interval.New(
@@ -131,8 +131,8 @@ free: [10.0.1.100-10.0.2.255]
 ```
 
 The `interval` package finds the ranges, `iprange` does the arithmetic on
-them: `Remove` subtracts the allocations from the pool. For the free space
-take `Overlapping`, not `Subsets`: an allocation that crosses the border of
+them. `Remove` subtracts the allocations from the pool. For the free space
+use `Overlapping`, not `Subsets`. An allocation that crosses the border of
 the pool, or covers all of it, uses its addresses too.
 
 ## Which method answers which question
@@ -153,13 +153,14 @@ the pool, or covers all of it, uses its addresses too.
 
 The cost of each is in [chapter 7](Queries-Step-by-Step.md#the-iterators).
 Note that `Subsets` and `Before` can be slow for deeply nested intervals,
-see [chapter 5](Augmentation.md#what-maxhi-cant-do); for IP data they are
+see [chapter 5](Augmentation.md#what-maxhi-cant-do). For IP data they are
 not.
 
 ## Updates while others read
 
-If the tree is only built once and then read, there is nothing to do:
-reads never change a tree, any number of goroutines may read it at once.
+If the tree is only built once and then read, there is nothing to do. Reads
+never change a tree, so any number of goroutines may read it at the same
+time.
 
 If it changes while others read, publish it through an atomic pointer,
 and change it only with the persistent methods or a transaction, see
@@ -182,9 +183,9 @@ current.Store(tx.Commit())
 r, ok := current.Load().Lookup(iprange.FromAddr(ip))
 ```
 
-For a complete reload, building a new tree with `New` and storing it is
-the cheapest way: linear after the sort, see
-[chapter 8](Building-in-Linear-Time.md).
+For a complete reload, build a new tree with `New` and store it. That costs
+the least: after the sort it takes linear time, see [chapter
+8](Building-in-Linear-Time.md).
 
 `Modify` reads and changes an item in one step. A callback gets the old
 item and returns the new one with an operation, `OpStore`, `OpDelete` or
@@ -216,20 +217,21 @@ item may still be visible in other versions.
 
 ## The rules
 
-- **Bounds must be consistent.** An item must always return the same
-  domain and bounds; the tree reads them once, at insert. `lo <= hi`:
-  `Insert` and `New` panic on invalid bounds, a query with invalid bounds
-  finds nothing. The zero `iprange.IPRange` has invalid bounds on purpose.
+- **Bounds must be consistent.** An item must always return the same domain
+  and bounds. The tree reads them once, at insert. `lo` must not be larger
+  than `hi`. `Insert` and `New` panic on invalid bounds, and a query with
+  invalid bounds finds nothing. The zero `iprange.IPRange` has invalid
+  bounds on purpose.
 - **Items with equal bounds are the same item.** An insert with the bounds
   of a stored item replaces it; `New` keeps the last of several.
 - **Don't change stored items.** If an item is or contains a pointer, a
   slice or a map, store a new item instead of changing the old one: other
   versions may share it.
-- **Don't copy a Tree by value.** Use pointers. `go vet` reports copies,
-  and the in place updates panic on a copy, but only if it was made after
-  the first in place update of the original. An update of an earlier copy
-  changes the original too, without a panic.
-- **Don't mix** in place updates with persistent ones or a transaction, as
+- **Don't copy a Tree by value.** Use pointers. `go vet` reports copies.
+  In-place updates panic on a copy, but only if it was made after the first
+  in-place update of the original. An update of an earlier copy changes the
+  original too, without a panic.
+- **Don't mix** in-place updates with persistent ones or a transaction, as
   long as they share nodes. A transaction shares nodes with the tree it
   started from, while it is open and after `Commit`. `Clone` makes a tree
   that shares nothing.

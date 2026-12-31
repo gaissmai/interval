@@ -4,10 +4,10 @@
 > before the key, the key itself, and everything after it. join glues two
 > treaps together, if all keys of the first sort before all keys of the
 > second. Both walk down one or two paths and fix the nodes on the way back
-> up, O(log n) in expectation. Insert, delete and union are built from
-> them: insert splits the subtree that the new node takes over, delete
-> joins the two subtrees of the removed node, union splits one treap at
-> the root of the other. This chapter shows split and join step by step,
+> up. That takes O(log n) in expectation. Insert, delete and union are
+> built from them: insert splits the subtree that the new node takes over,
+> delete joins the two subtrees of the removed node, union splits one treap
+> at the root of the other. This chapter shows split and join step by step,
 > with the code that runs.
 
 ## Split
@@ -23,11 +23,11 @@ node it asks one question: does this node sort before or after the key?
 - **The key itself:** its left subtree is the rest of the left part, its
   right subtree the rest of the right part. The walk ends.
 
-On the way back up, every node on the path takes the piece for its side
-as its new child, and `recalc` updates its `maxHi`, the largest `hi` in its
-subtree, see [chapter 5](Augmentation.md). Between these two lines the
-`maxHi` is out of date for a moment, which is why every change of a child
-is followed by `recalc`.
+On the way back up, every node on the path takes the piece for its side as
+its new child. Then `recalc` updates its `maxHi`, the largest `hi` in its
+subtree, see [chapter 5](Augmentation.md). Between these two lines `maxHi`
+is out of date for a moment. That is why `recalc` follows every change of a
+child.
 
 The code, with its comments:
 
@@ -67,9 +67,9 @@ func split[T any](n *node[T], lo, hi Uint128, w writer[T]) (left, mid, right *no
 ```
 <!-- END generated: split code -->
 
-`w.writable(n)` returns the node to change: `n` itself here, a copy for
-the persistent updates of [chapter 9](Persistence-and-Transactions.md). The
-pictures show the in place case.
+`w.writable(n)` returns the node to change: `n` itself here, a copy for the
+persistent updates of [chapter 9](Persistence-and-Transactions.md). The
+pictures show the in-place case.
 
 ### Split, step by step
 
@@ -136,11 +136,11 @@ switch c := cmpKey(n.lo, n.hi, lo, hi); {
 case c < 0:
 ```
 
-`cmpKey` compares the root with the key: <code>[<b>22</b>, 40]</code> starts earlier, so it
-sorts before the key. Its whole left subtree sorts before <code>[<b>22</b>, 40]</code>, so
-before the key as well. All these nodes end up in the left part, blue.
-Only the right subtree of <code>[<b>22</b>, 40]</code> can hold intervals on both sides of
-the key.
+`cmpKey` compares the root with the key: <code>[<b>22</b>, 40]</code>
+starts earlier, so it sorts before the key. Its whole left subtree sorts
+before <code>[<b>22</b>, 40]</code>, and so before the key as well. All
+these nodes go into the left part, shown in blue. Only the right subtree of
+<code>[<b>22</b>, 40]</code> can hold intervals on both sides of the key.
 
 </div>
 
@@ -172,8 +172,9 @@ switch c := cmpKey(n.lo, n.hi, lo, hi); {
 case c > 0:
 ```
 
-<code>[<b>70</b>, 90]</code> starts after 45, so it and its whole right subtree belong to the
-right part, yellow. The cut continues in its left subtree.
+<code>[<b>70</b>, 90]</code> starts after 45, so it and its whole right
+subtree belong to the right part, shown in yellow. The cut continues in its
+left subtree.
 
 </div>
 
@@ -187,9 +188,9 @@ right part, yellow. The cut continues in its left subtree.
 left, mid, right = split(n.left, lo, hi, w)
 ```
 
-split calls itself on <code>[<b>45</b>, 95]</code>, the left child of <code>[<b>70</b>, 90]</code>. The walk
-down follows the search path of the key, exactly as a lookup of the key
-would.
+split calls itself on <code>[<b>45</b>, 95]</code>, the left child of
+<code>[<b>70</b>, 90]</code>. The walk down follows the search path of the
+key, as a search for the key would.
 
 </div>
 
@@ -222,9 +223,9 @@ left, right = n.left, n.right
 n.left, n.right = nil, nil
 ```
 
-The key node gives up its children, they are the left and the right part
-of this call. The nodes above still point to the key node: nothing has
-been relinked yet.
+The key node gives up its children. They are the left and the right part of
+this call. The nodes above still point to the key node: nothing has been
+relinked yet.
 
 </div>
 
@@ -256,10 +257,11 @@ its side as its new child.
 n.left = right
 ```
 
-Back in the call on <code>[<b>70</b>, 90]</code>, which sorts after the key: the part after
-the key, <code>[<b>50</b>, 55]</code>, becomes its new left child, the pointer moves from
-<code>[<b>45</b>, 95]</code> to <code>[<b>50</b>, 55]</code>. The `maxHi` of <code>[<b>70</b>, 90]</code> still says 95, the `hi`
-of the key, which is no longer below it.
+Back in the call on <code>[<b>70</b>, 90]</code>, which sorts after the
+key. The part after the key, <code>[<b>50</b>, 55]</code>, becomes its new
+left child: the pointer moves from <code>[<b>45</b>, 95]</code> to
+<code>[<b>50</b>, 55]</code>. The `maxHi` of <code>[<b>70</b>, 90]</code>
+still says 95, the `hi` of the key, which is no longer below it.
 
 </div>
 
@@ -331,23 +333,24 @@ the treap was never visited.
 <!-- END generated: split steps -->
 
 Notice what does *not* happen. Every node on the search path is compared
-with the key only once, no subtree off the path is visited, and no
-priority is looked at. The three parts keep the heap order, because every
-node keeps only nodes that were below it before, or loses some of them.
+with the key only once. No subtree off the path is visited, and no priority
+is used. The three parts keep the heap order, because every node keeps only
+nodes that were below it before, or loses some of them.
 
 ## Join
 
 join is the reverse of split without a key in the middle. It takes two
-treaps `a` and `b`, all of `a` before all of `b`. The root of the result
-must be the root with the higher priority; if both are equal, the sort
-order decides, see [chapter 4](Treaps.md#equal-priorities), here and in all
-the following. If that is the root of `a`, its left subtree stays, and `b`
-is joined into its right subtree; if it is the root of `b`, `a` is joined
-into the left subtree of `b`. The recursion ends when one of the treaps is
-empty.
+treaps `a` and `b`, all of `a` before all of `b`. The root with the higher
+priority becomes the root of the result. If it is the root of `a`, its left
+subtree stays, and `b` is joined into its right subtree. If it is the root
+of `b`, `a` is joined into its left subtree. The recursion ends when one of
+the treaps is empty. If both priorities are equal, the sort order decides,
+see [chapter 4](Treaps.md#equal-priorities). This holds for the rest of the
+chapter too.
 
-So join walks down the right spine of `a` and the left spine of `b` at
-the same time, and merges the two spines by priority.
+So join walks down the right spine of `a`, the path from the root always to
+the right, and the left spine of `b`, the path always to the left. It walks
+both at the same time and merges them by priority.
 
 The code, with its comments:
 
@@ -437,9 +440,9 @@ if above(a, b) {
 ```
 
 Both roots compete for the root of the result, and the higher priority
-wins: <code>[<b>22</b>, 40]</code> with 90 against 70. All of `b` sorts after `a`, so `b`
-belongs into the right subtree of <code>[<b>22</b>, 40]</code>. Its left subtree stays as it
-is.
+wins: <code>[<b>22</b>, 40]</code> with 90 against 70. All of `b` sorts
+after `a`, so `b` belongs in the right subtree of
+<code>[<b>22</b>, 40]</code>. Its left subtree stays as it is.
 
 </div>
 
@@ -468,9 +471,9 @@ join calls itself with the right subtree of <code>[<b>22</b>, 40]</code>, which 
 if above(a, b) {
 ```
 
-Now <code>[<b>70</b>, 90]</code> has the higher priority, 70 against 30, and becomes the root
-of this join. `a` sorts before `b`, so `a` belongs into the left subtree of
-<code>[<b>70</b>, 90]</code>.
+Now <code>[<b>70</b>, 90]</code> has the higher priority, 70 against 30,
+and becomes the root of this join. `a` sorts before `b`, so `a` belongs in
+the left subtree of <code>[<b>70</b>, 90]</code>.
 
 </div>
 
@@ -545,9 +548,11 @@ returns <code>[<b>50</b>, 55]</code>.
 a.right = join(a.right, b, w)
 ```
 
-Back in the call on <code>[<b>25</b>, 30]</code> and <code>[<b>50</b>, 55]</code>: the result becomes the
-right child of <code>[<b>25</b>, 30]</code>. For a moment <code>[<b>50</b>, 55]</code> has two parents,
-<code>[<b>70</b>, 90]</code> still points to it. The `maxHi` of <code>[<b>25</b>, 30]</code> is out of date.
+Back in the call on <code>[<b>25</b>, 30]</code> and
+<code>[<b>50</b>, 55]</code>: the result becomes the right child of
+<code>[<b>25</b>, 30]</code>. For a moment <code>[<b>50</b>, 55]</code> has
+two parents, because <code>[<b>70</b>, 90]</code> still points to it. The
+`maxHi` of <code>[<b>25</b>, 30]</code> is out of date.
 
 </div>
 
@@ -576,11 +581,13 @@ return a
 b.left = join(a, b.left, w)
 ```
 
-Back in the call on <code>[<b>25</b>, 30]</code> and <code>[<b>70</b>, 90]</code>: the joined treap becomes the
-left child of <code>[<b>70</b>, 90]</code>. <code>[<b>50</b>, 55]</code> has only one parent again, but now
-<code>[<b>25</b>, 30]</code> has two: <code>[<b>22</b>, 40]</code> still points to it, until the outermost call
-takes its result. The `maxHi` of <code>[<b>70</b>, 90]</code> is still right, nothing below
-it reaches beyond 90.
+Back in the call on <code>[<b>25</b>, 30]</code> and
+<code>[<b>70</b>, 90]</code>: the joined treap becomes the left child of
+<code>[<b>70</b>, 90]</code>. <code>[<b>50</b>, 55]</code> has only one
+parent again, but now <code>[<b>25</b>, 30]</code> has two:
+<code>[<b>22</b>, 40]</code> still points to it, until the outermost call
+takes its result. The `maxHi` of <code>[<b>70</b>, 90]</code> is still
+correct, because nothing below it reaches beyond 90.
 
 </div>
 
@@ -652,14 +659,14 @@ priority. No node off these two spines was visited.
 A new node belongs where the heap order puts it: below every node with a
 higher priority, above every node with a lower one. insert walks down the
 search path of the new interval as long as the nodes on it have a higher
-priority. At the first node with a lower priority, the new node takes its
-place, and split cuts the subtree of that node at the new interval: the
-part before becomes the left child of the new node, the part after its
+priority. The new node takes the place of the first node with a lower
+priority. split cuts the subtree of that node at the new interval. The part
+before becomes the left child of the new node, the part after becomes its
 right child.
 
 If an interval with the same bounds already exists, it has the same
-priority, so the walk reaches it first; then only the item is replaced,
-and the shape stays.
+priority, so the walk reaches it first. Then only the item is replaced, and
+the shape stays.
 
 <!-- BEGIN generated: insert code -->
 ```go
@@ -711,10 +718,10 @@ func insert[T any](n, m *node[T], w writer[T]) *node[T] {
 ### Delete
 
 A node to remove has two subtrees, all of the left one before all of the
-right one: exactly the input of join. The joined subtrees take the place
-of the node, and the nodes on the path above recalculate. If the interval
-doesn't exist, nothing changes, not even in the persistent case: the path
-is copied only on the way back from a hit.
+right one. That is the input that join needs. The joined subtrees take the
+place of the node, and the nodes on the path above are recalculated. If the
+interval doesn't exist, nothing changes. In the persistent case nothing is
+copied either, because the path is copied only on the way back from a hit.
 
 <!-- BEGIN generated: remove code -->
 ```go
@@ -760,12 +767,12 @@ func remove[T any](n *node[T], lo, hi Uint128, w writer[T]) (*node[T], bool) {
 
 ### Union
 
-Two treaps of the same domain, with keys in any order, are merged by
-union. The root with the higher priority becomes the root of the result.
-split cuts the other treap at its key, and the two parts are merged
-recursively into its left and right subtree. If the other treap holds the
-same interval, split returns it as the middle part; one of the two items
-survives, the other node is dropped.
+Two treaps of the same domain, with keys in any order, are merged by union.
+The root with the higher priority becomes the root of the result. split
+cuts the other treap at its key, and the two parts are merged recursively
+into its left and right subtree. If the other treap holds the same
+interval, split returns it as the middle part. One of the two items is
+kept, the other node is dropped.
 
 <!-- BEGIN generated: union code -->
 ```go

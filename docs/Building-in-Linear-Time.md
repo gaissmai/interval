@@ -2,36 +2,36 @@
 
 > **In short:** `New` builds a tree from many items at once. It sorts them,
 > and then builds each treap from the sorted nodes in linear time, without
-> a single search: a new node always belongs on the right spine of the
-> treap so far, and a stack of the spine is all it needs. The treap is
-> exactly the one that inserts one by one would give. For a million
-> ranges, `New` takes 0.3 µs per range, the sort included.
+> a single search. A new node always belongs on the right spine, the path
+> from the root always to the right. `New` keeps this path on a stack. The
+> result is the same treap that inserts one by one would give. For a
+> million ranges, `New` takes 0.3 µs per range, the sort included.
 
 ## Why not insert one by one?
 
 A tree for an ACL or an IPAM is usually loaded in one go: from a file, a
 database, an API. Inserting n intervals one by one costs O(n log n): every
-insert searches its place and splits a subtree. That is fine, but it
-throws away something: when the intervals come **sorted**, their places
-are known in advance.
+insert searches its place and splits a subtree. That works, but it does not
+use one fact: when the intervals come **sorted**, their places are known in
+advance.
 
 ## The right spine
 
-Take the intervals in sort order, and the treap of the first k of them.
-The next interval sorts after all of them, so in the search tree it must
-be the **rightmost** node: on the **right spine**, the path from the root
+Take the intervals in sort order, and the treap of the first k of them. The
+next interval sorts after all of them, so it must be the **rightmost** node
+of the search tree. It lies on the **right spine**, the path from the root
 always to the right.
 
 Where on the spine? The heap order decides. The spine runs from the root
-downwards, so its priorities decrease; between equal ones the sort order
+downwards, so its priorities decrease. Between equal ones the sort order
 decides, see [chapter 4](Treaps.md#equal-priorities). The new node must be
 below every spine node with a higher priority, and above every spine node
 with a lower one:
 
 - the spine nodes with a **lower** priority than the new node form the
   lower end of the spine. They must be below the new node, and they all
-  sort before it: they become its **left** subtree. The highest of them
-  takes the others along, they are already below it;
+  sort before it, so they become its **left** subtree. The highest of them
+  brings the others with it, because they are already below it;
 - the new node becomes the **right child** of the lowest remaining spine
   node, the one with a higher priority, or the new root if there is none.
 
@@ -134,9 +134,9 @@ func build[T any](ns []*node[T]) *node[T] {
 
 ![the nodes arrive in sort order, none is built yet; the spine is empty](images/build-step-01.svg)
 
-The nine leaves of the example arrive in sort order, dashed below: not
+The nine nodes of the example arrive in sort order. Dashed nodes are not
 built yet. Their priorities decide everything that follows. `maxHi` is
-shown as unknown: while the shape grows it isn't kept up to date, `build`
+shown as unknown. `build` doesn't maintain it while the shape grows. It
 computes it once at the end. The spine, the path from the root always to
 the right, is empty.
 
@@ -232,9 +232,11 @@ if len(spine) > 0 {
 spine = append(spine, n)
 ```
 
-The popped chain sorts before <code>[<b>22</b>, 40]</code>, so <code>[<b>0</b>, 30]</code> with everything
-below it becomes the left child of <code>[<b>22</b>, 40]</code>. The spine is empty, so
-<code>[<b>22</b>, 40]</code> is the new root, and the spine is just <code>[<b>22</b>, 40]</code>.
+The popped chain sorts before <code>[<b>22</b>, 40]</code>, so
+<code>[<b>0</b>, 30]</code> with everything below it becomes the left child
+of <code>[<b>22</b>, 40]</code>. The spine is empty, so
+<code>[<b>22</b>, 40]</code> is the new root, and the spine is only
+<code>[<b>22</b>, 40]</code>.
 
 </div>
 
@@ -401,16 +403,16 @@ pushed once and popped at most once.
 
 ## Augmentation at the end
 
-While the shape grows, `build` doesn't touch `maxHi` and `count`: a node
-popped now may get new descendants later, and keeping the fields right on
-every link would cost a walk up the spine each time. Instead, `recalcAll`
-sets them once at the end, children before parents, which is again O(n).
+While the shape grows, `build` doesn't touch `maxHi` and `count`. A node on
+the spine can still get new descendants. To keep the fields up to date,
+every new node would need a walk up the spine. Instead, `recalcAll` sets
+them once at the end, children before parents. That takes O(n) again.
 
 ## New
 
-`New` puts it together. It reads the bounds of every item once, sorts
-compact entries with the bounds inline, keeps the last of several items
-with equal bounds, as repeated inserts would, and builds one treap per
+`New` puts it together. It reads the bounds of every item once and sorts
+compact entries that hold the bounds. Of several items with equal bounds it
+keeps the last one, as repeated inserts would. Then it builds one treap per
 domain:
 
 <!-- BEGIN generated: New code -->
@@ -486,8 +488,8 @@ Two details:
   changed the slice while `New` runs, the nodes could get items whose
   bounds were never read. `New` works on its own copy.
 - **Nodes in sort order.** The nodes are allocated in sort order, so
-  neighbors in the order tend to be neighbors in memory. Walks in sort
-  order, the iterators, touch fewer cache lines.
+  neighbors in the order tend to be neighbors in memory. The iterators walk
+  in sort order, so they touch fewer cache lines.
 
 The cost is the sort, O(n log n), plus O(n) for the treaps. From the
 [numbers on the home page](index.md#interval-in-numbers): 132 ns per range for
@@ -495,7 +497,7 @@ a thousand ranges, 302 ns for a million, one allocation per range, the
 node.
 
 And because a treap has [exactly one shape](Treaps.md#exactly-one-shape),
-the result is the very treap that inserts one by one would give, in any
+the result is the same treap that inserts one by one would give, in any
 order. The tool that draws the pictures of this chapter checks that, see
 [chapter 10](Testing-a-Treap.md#the-pictures-of-this-guide).
 

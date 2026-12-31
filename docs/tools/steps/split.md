@@ -5,11 +5,11 @@ see [chapter 5](Augmentation.md). The key decides at every node; the
 priorities play no role in split.
 %%
 [22, 40] sorts before the key
-`cmpKey` compares the root with the key: <code>[<b>22</b>, 40]</code> starts earlier, so it
-sorts before the key. Its whole left subtree sorts before <code>[<b>22</b>, 40]</code>, so
-before the key as well. All these nodes end up in the left part, blue.
-Only the right subtree of <code>[<b>22</b>, 40]</code> can hold intervals on both sides of
-the key.
+`cmpKey` compares the root with the key: <code>[<b>22</b>, 40]</code>
+starts earlier, so it sorts before the key. Its whole left subtree sorts
+before <code>[<b>22</b>, 40]</code>, and so before the key as well. All
+these nodes go into the left part, shown in blue. Only the right subtree of
+<code>[<b>22</b>, 40]</code> can hold intervals on both sides of the key.
 %%
 Cut through the right subtree
 split calls itself on the right subtree of <code>[<b>22</b>, 40]</code>, the treap below
@@ -17,13 +17,14 @@ split calls itself on the right subtree of <code>[<b>22</b>, 40]</code>, the tre
 <code>[<b>22</b>, 40]</code> waits for the result.
 %%
 [70, 90] sorts after the key
-<code>[<b>70</b>, 90]</code> starts after 45, so it and its whole right subtree belong to the
-right part, yellow. The cut continues in its left subtree.
+<code>[<b>70</b>, 90]</code> starts after 45, so it and its whole right
+subtree belong to the right part, shown in yellow. The cut continues in its
+left subtree.
 %%
 Cut through the left subtree
-split calls itself on <code>[<b>45</b>, 95]</code>, the left child of <code>[<b>70</b>, 90]</code>. The walk
-down follows the search path of the key, exactly as a lookup of the key
-would.
+split calls itself on <code>[<b>45</b>, 95]</code>, the left child of
+<code>[<b>70</b>, 90]</code>. The walk down follows the search path of the
+key, as a search for the key would.
 %%
 The key itself
 <code>[<b>45</b>, 95]</code> is the key. Everything in its left subtree sorts before it,
@@ -31,9 +32,9 @@ everything in its right subtree after it: <code>[<b>25</b>, 30]</code> is the re
 left part, <code>[<b>50</b>, 55]</code> the rest of the right part. The walk down ends here.
 %%
 Cut the key node loose
-The key node gives up its children, they are the left and the right part
-of this call. The nodes above still point to the key node: nothing has
-been relinked yet.
+The key node gives up its children. They are the left and the right part of
+this call. The nodes above still point to the key node: nothing has been
+relinked yet.
 %%
 Return the three parts
 `recalc` gives the lone key node its own `hi` as `maxHi`. The call returns
@@ -42,10 +43,11 @@ recursion unwinds, and every node on the search path takes the piece for
 its side as its new child.
 %%
 [70, 90] takes the right part
-Back in the call on <code>[<b>70</b>, 90]</code>, which sorts after the key: the part after
-the key, <code>[<b>50</b>, 55]</code>, becomes its new left child, the pointer moves from
-<code>[<b>45</b>, 95]</code> to <code>[<b>50</b>, 55]</code>. The `maxHi` of <code>[<b>70</b>, 90]</code> still says 95, the `hi`
-of the key, which is no longer below it.
+Back in the call on <code>[<b>70</b>, 90]</code>, which sorts after the
+key. The part after the key, <code>[<b>50</b>, 55]</code>, becomes its new
+left child: the pointer moves from <code>[<b>45</b>, 95]</code> to
+<code>[<b>50</b>, 55]</code>. The `maxHi` of <code>[<b>70</b>, 90]</code>
+still says 95, the `hi` of the key, which is no longer below it.
 %%
 Recalculate [70, 90]
 `recalc` sets the `maxHi` of <code>[<b>70</b>, 90]</code> to 90, the largest `hi` left in its

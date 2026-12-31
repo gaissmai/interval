@@ -4,9 +4,8 @@
 > bound ascending, and intervals with the same lower bound by their upper
 > bound descending. In this order an interval comes before all intervals it
 > covers. All supersets of a query sort before it, all subsets after it,
-> and the most specific covering interval is simply the last covering one
-> in the order. For nested intervals, like prefixes, that is the smallest
-> one.
+> and the most specific covering interval is the last covering one in the
+> order. For nested intervals, like prefixes, that is the smallest one.
 
 ## One order
 
@@ -34,20 +33,20 @@ These nine intervals are the example of the next chapters:
 ![The example intervals in sort order](images/sort-order.svg)
 
 `[45, 95]` comes after `[25, 30]` because it starts later, although it is
-much longer; `[5, 20]` comes before `[10, 15]`, which it covers. The
-iterators of `interval` return their results in this order, only
-`Backward` returns them in reverse.
+much longer. `[5, 20]` comes before `[10, 15]`, which it covers. The
+iterators of `interval` return their results in this order. Only `Backward`
+returns them in reverse.
 
 ## Why hi descending
 
 With `hi` descending, an interval sorts **before every interval it
-covers**. If `a` covers `b`, then `a.lo <= b.lo`. Either `a` starts
-earlier and comes first anyway, or both start at the same address and `a`
-ends later, then `hi` descending puts `a` first.
+covers**. If `a` covers `b`, then `a.lo <= b.lo`. If `a` starts earlier, it
+comes first anyway. If both start at the same address, `a` ends later, and
+`hi` descending puts `a` first.
 
 This gives every query a direction. For a query `q`:
 
-- a **superset** of `q` starts at or before `q.lo`, and if at `q.lo`, then
+- a **superset** of `q` starts at or before `q.lo`. If it starts at `q.lo`,
   it ends at or after `q.hi`. So every superset sorts **before `q` or is
   equal to it**;
 - a **subset** of `q` sorts **after `q` or is equal to it**, by the same
@@ -56,7 +55,7 @@ This gives every query a direction. For a query `q`:
 A search can therefore throw away half of the candidates by a single
 comparison with `q`. When it looks for supersets, everything that sorts
 after `q` is out, and when it looks for subsets, everything that sorts
-before `q` is out. [Chapter 7](Queries-Step-by-Step.md) uses exactly this.
+before `q` is out. [Chapter 7](Queries-Step-by-Step.md) uses this.
 
 ## The most specific interval
 
@@ -75,8 +74,8 @@ sort order is the smallest:
 For prefixes, which always nest, `Lookup` is therefore exactly the longest
 prefix match, and `LookupOuter` the shortest.
 
-For ranges that overlap in part the definition decides something that the
-intuition leaves open. The query `[5, 6]` is covered by `[1, 7]` and
+For ranges that overlap in part, intuition gives no clear answer. There the
+definition decides. The query `[5, 6]` is covered by `[1, 7]` and
 `[4, 100]`. Which one is more specific, the shorter one, or the one that
 starts closer to the query?
 
@@ -115,15 +114,15 @@ tree keeps the order with logarithmic updates, if it stays balanced, which
 is the subject of the next chapter.
 
 The order alone is not enough for the queries either. It tells where an
-interval *starts*, not where it *ends*: an interval far to the left in the
+interval *starts*, not where it *ends*. An interval far to the left in the
 order can still reach far to the right. In the example, which intervals
 cover 93? `[70, 90]` doesn't, it ends at 90. But `[45, 95]`, which sorts
-before it, does. So a search for the intervals that cover an address
-can't stop at an interval that ends too early: any interval before it
-might still reach the address. With the order alone, a search would have
-to look at every interval that starts before 93, most of the tree. The
-search tree needs one more piece of information per node, the subject of
-[chapter 5](Augmentation.md).
+before it, does. So a search for the intervals that cover an address can't
+stop at an interval that ends too early: any interval before it might still
+reach the address. With the order alone, a search would have to look at
+every interval that starts before 93, and that is most of the tree. So the
+search tree needs one more piece of information per node. That is the
+subject of [chapter 5](Augmentation.md).
 
 ---
 

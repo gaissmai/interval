@@ -1,7 +1,7 @@
 The nodes, in sort order
-The nine leaves of the example arrive in sort order, dashed below: not
+The nine nodes of the example arrive in sort order. Dashed nodes are not
 built yet. Their priorities decide everything that follows. `maxHi` is
-shown as unknown: while the shape grows it isn't kept up to date, `build`
+shown as unknown. `build` doesn't maintain it while the shape grows. It
 computes it once at the end. The spine, the path from the root always to
 the right, is empty.
 %%
@@ -24,9 +24,11 @@ and <code>[<b>0</b>, 30]</code>. The last one popped, <code>[<b>0</b>, 30]</code
 still holds the other two below it.
 %%
 [22, 40] becomes the root
-The popped chain sorts before <code>[<b>22</b>, 40]</code>, so <code>[<b>0</b>, 30]</code> with everything
-below it becomes the left child of <code>[<b>22</b>, 40]</code>. The spine is empty, so
-<code>[<b>22</b>, 40]</code> is the new root, and the spine is just <code>[<b>22</b>, 40]</code>.
+The popped chain sorts before <code>[<b>22</b>, 40]</code>, so
+<code>[<b>0</b>, 30]</code> with everything below it becomes the left child
+of <code>[<b>22</b>, 40]</code>. The spine is empty, so
+<code>[<b>22</b>, 40]</code> is the new root, and the spine is only
+<code>[<b>22</b>, 40]</code>.
 %%
 [25, 30] goes below [22, 40]
 Priority 30 is lower than 90: right child of <code>[<b>22</b>, 40]</code>.
