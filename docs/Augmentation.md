@@ -91,8 +91,9 @@ of a child, `maxHi` is out of date for a moment, until the next line calls
 ## What maxHi can't do
 
 `maxHi` bounds the upper ends from above. Nothing bounds them from below.
-So a query has no way to skip a subtree in which all intervals end **too
-late**. This affects two queries:
+So a query can't tell that all intervals of a subtree end **too late**,
+and it can't skip the subtree for this reason. The sort order may still
+exclude the subtree. Two queries are affected:
 
 - `Subsets` of `q` wants the intervals that end at or before `q.hi`;
 - `Before` of `q` wants the intervals that end before `q.lo`.
